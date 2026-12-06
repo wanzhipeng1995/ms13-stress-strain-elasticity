@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>无机材料的受力形变:应力应变 · 弹性 · 晶相塑性</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:12.5px;width:100%;margin:6px 0}
+.ctab th,.ctab td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">无机材料物理性能 · 关振铎 第1章 1.1 应力与应变 · 1.2.1–1.2.4 弹性形变 · 1.3 晶相的塑性形变 · 整合田莳《材料物理性能》第7章 7.1–7.5 · 交互演示</p>
+      <h1>无机材料的受力形变:从原子间作用力到位错运动</h1>
+      <p class="lede">材料受外力会变形:先是能完全恢复的<b>弹性形变</b>,延性材料随后出现不能恢复的<b>塑性形变</b>。本页先把应力、应变这两个张量讲清楚,再用胡克定律、单晶柔顺系数、原子间势能曲线、混合定律把<b>弹性模量</b>从宏观讲到原子尺度;最后从滑移系统、施密特定律、位错运动激活能出发,回答“为什么常温下大多数陶瓷不能塑性形变”。每一步都能拖滑块、看动画、读出数值。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本页公式汇总<span>应力应变 · 弹性常数 · 多相材料 · 滑移与位错</span></summary>
+    <div class="tb">
+      <section><h3>应力与应变</h3><div class="eq">σ = F/A(名义应力 F/A₀,真实应力 F/A)
+ε = ΔL/L₀(名义应变),ε_T = ln(L/L₀)(真实应变)
+εx = ∂u/∂x,εy = ∂v/∂y,εz = ∂w/∂z
+γxy = ∂u/∂y + ∂v/∂x(γyz、γzx 同理)
+剪应力互等:τxy = τyx → 一点的应力 / 应变各由 6 个分量决定</div></section>
+      <section><h3>各向同性体的弹性常数</h3><div class="eq">σ = Eε,τ = Gγ,μ = −ε横/ε纵
+εx = [σx − μ(σy + σz)]/E(y、z 轮换)
+G = E/[2(1 + μ)],K = E/[3(1 − 2μ)]
+ΔV/V ≈ εx + εy + εz = (1 − 2μ)(σx + σy + σz)/E
+金属 μ ≈ 0.29–0.33,无机材料 μ ≈ 0.2–0.25</div></section>
+      <section><h3>单晶与原子本质</h3><div class="eq">εi = Σ Sij σj,σi = Σ Cij εj(Sij = Sji → 21 个)
+斜方 9,六方 5,立方 3(S11、S12、S44),各向同性 2
+立方:1/E = S11 − 2(S11 − S12 − S44/2)(l₁²l₂² + l₂²l₃² + l₃²l₁²)
+E ∝ (dF/dr)|r₀ / r₀;离子晶体 K ∝ r₀⁻⁴</div></section>
+      <section><h3>多相材料</h3><div class="eq">上限(等应变):E_U = E₁V₁ + E₂V₂
+下限(等应力):1/E_L = V₁/E₁ + V₂/E₂
+闭气孔:E = E₀(1 − 1.9P + 0.9P²)(P ≤ 50%)
+考虑气孔形状:E = E₀(1 − bP)</div></section>
+      <section><h3>滑移与位错</h3><div class="eq">τ = (F/A)·cosφ·cosλ,cosφ·cosλ ≤ 0.5;τ ≥ τc 才滑移
+v = v₀ exp[−H(τ)/kT],H(0) = H′(金属 0.1–0.2 eV,无机材料 ~1 eV)
+ε̇ = v·D·b·c(D 位错密度,c 增殖系数)
+位错形成能 E = αGb²(α ≈ 0.5–1.0)
+σys = (ε̇)^m(式 1.30,m 为应力敏感性指数)</div></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '形变': '材料在外力作用下发生的形状和大小的变化。',
+  '弹性形变': '外力去掉后能完全恢复的形变;应力不太高时多数材料在室温下表现为单纯的弹性形变。',
+  '塑性形变': '外力去掉后不能恢复的形变。材料经受塑性形变而不破坏的能力叫延展性。',
+  '脆性材料': '断裂前几乎没有塑性形变、总弹性应变能很小的材料,绝大多数无机材料属于这一类(图 1.1 曲线 a)。',
+  '名义应力': '用受力前的初始面积 A₀ 计算的应力 σ = F/A₀;无机材料形变很小,实际都用名义应力,只有高温蠕变时与真实应力差别显著。',
+  '真实应力': '用受力后的真实面积 A 计算的应力 σ = F/A。',
+  '名义应变': 'ε = (L − L₀)/L₀,分母是初始长度。',
+  '真实应变': 'ε_T = ∫dL/L = ln(L/L₀),分母随拉伸而变化的真实长度。',
+  '剪应力互等定理': '体积元相互垂直的两个面上,垂直于交线的剪应力大小相等:τxy = τyx。因此一点的应力状态只需 6 个独立分量。',
+  '法向应力': '垂直于作用面的应力分量,正值为拉应力,负值为压应力;导致伸长或缩短。',
+  '剪应力': '平行于作用面的应力分量,引起剪切畸变。下标第一个字母是作用面的法线方向,第二个是应力方向。',
+  '剪切应变': '体积元上原来互相垂直的两个线元之间夹角的变化 γ。',
+  '主应力': '剪应力为零的面上的法向应力;平面应力状态下 σ₁,₂ = (σx+σy)/2 ± √[((σx−σy)/2)² + τxy²]。',
+  '莫尔圆': '把不同方位截面上的 (σθ, τθ) 画在 σ–τ 平面上得到的圆:圆心 (σx+σy)/2,半径等于最大剪应力。截面转 θ,圆上的点转 2θ。',
+  '胡克定律': '弹性形变阶段应力与应变成正比:σ = Eε,τ = Gγ。',
+  '弹性模量': '杨氏模量 E = σ/ε,单位与应力相同(常用 GPa);是原子间结合强度的标志。',
+  '泊松比': '横向变形系数 μ = −εy/εx,单向拉伸时横向收缩应变与纵向伸长应变之比的绝对值,无量纲,各向同性体 −1 < μ ≤ 0.5。',
+  '剪切模量': '也叫刚性模量 G = τ/γ。',
+  '体积模量': '使材料发生单位体积形变所需的各向同等压力 K = −p/(ΔV/V) = E/[3(1−2μ)]。',
+  '广义胡克定律': '各向异性材料中每个应变分量是 6 个应力分量的线性组合 εi = Σ Sij σj(或 σi = Σ Cij εj)。',
+  '弹性柔顺系数': 'Sij,应变 = S × 应力;下标十位是应变方向,个位是应力方向。由倒顺关系 Sij = Sji,最多 21 个独立。',
+  '刚度常数': 'Cij,应力 = C × 应变,也叫弹性刚度系数;一般 Cij ≠ 1/Sij(两者是互逆矩阵)。',
+  '方向余弦': '所考虑方向与三个 〈100〉 轴夹角的余弦 l₁、l₂、l₃,l₁² + l₂² + l₃² = 1。',
+  '上限模量': '假设两相应变相同(Voigt 模型)得到的 E_U = E₁V₁ + E₂V₂,是两相系统弹性模量的最高值。',
+  '下限模量': '假设两相应力相同(Reuss 模型)得到的 1/E_L = V₁/E₁ + V₂/E₂,是最低值。',
+  '气孔率': '气孔体积占材料总体积的分数 P;气孔弹性模量为零,不能直接套用混合定律。',
+  '滑移': '晶体的一部分相对于另一部分在一定晶面、一定晶向上的平移滑动,宏观上在表面出现滑移带。',
+  '孪晶': '晶体塑性形变的另一种基本方式:一部分晶体以某晶面为镜面相对另一部分作均匀切变,形成镜面对称的取向。',
+  '滑移系统': '滑移面与滑移方向的组合;一般是原子密度大、指数小、柏氏矢量小的晶面和晶向。',
+  '临界剪应力': '使晶体在某一滑移系统上发生滑移所需的最低分剪应力 τc。',
+  '施密特因子': 'cosφ·cosλ,φ 是外力与滑移面法线的夹角,λ 是外力与滑移方向的夹角;最大 0.5。',
+  '柏氏矢量': '表征位错引起的晶格滑移大小和方向的矢量 b;位错扫过后晶体滑移一个 b。',
+  '位错': '晶体中的线缺陷;位错运动所需的力比整块晶体刚性滑移小得多,实际晶体的滑移绝大多数是位错运动的结果。',
+  '位错运动激活能': 'H(τ):位错处原子迁移到“势能空位”需要越过的势垒,剪应力 τ 越大 H(τ) 越小,τ = 0 时 H = H′。',
+  '位错增殖系数': 'c:时间 t 内通过试样边界的位错由 n 个增殖为 nc 个。',
+  '位错密度': '单位面积滑移平面上的位错数 D = n/(lΔl)(本页用式 1.26 的写法)。',
+  '应力敏感性指数': 'm,表征位错运动速率对应力的敏感程度,出现在经验式 σys = (ε̇)^m 中(表 1.3)。',
+  '延展性': '材料经受塑性形变而不破坏的能力;无机材料的致命弱点是常温下大都缺乏延展性。',
+  '相变塑性': '含 CeO₂ 的四方 ZrO₂ 多晶瓷在应力超过一定值后,由四方→单斜相变引起的很大塑性形变,也称超塑性。',
+  '弹性模量温度系数': 'β = −(1/E)(dE/dT);ΘD < T < 0.5TM 时 E = E₀(1 − βT)。',
+  'ΔE 效应': '铁磁材料未磁化时,弹性变形引起磁畴转动产生附加的磁致伸缩应变,使测得的弹性模量比磁化饱和时低 ΔE,也叫弹性的铁磁性反常。',
+  '磁致伸缩': '铁磁体磁化状态改变时发生的尺寸变化;反过来,应力也会改变磁畴取向而产生附加应变(力致伸缩)。',
+  '恒弹性合金': '在一定温度范围内 E 几乎不随温度变化的合金(如艾林瓦合金):E₀ 随温度下降与 ΔE 随温度减小大体抵消。',
+  '马德隆常数': '离子晶体中把一个离子与所有其他离子库仑作用叠加后得到的结构常数,NaCl、CsCl、ZnS 型分别约 1.75、1.76、1.64。',
+  '德拜温度': 'ΘD,与晶体原子振动的最高频率对应的温度;ΘD 越高原子间结合力越强,一般 E 越高 ΘD 越高。',
+  '织构': '多晶体中晶粒取向的择优分布(冷加工织构、再结晶织构),会使弹性模量出现宏观各向异性。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+const P = { t: 0, prog: 0.6, run: 1, dd: 2.4, sx2: 80, sy2: -40, txy: 50, th: 20, ux: 0.15, uy: 0.12, vx: 0.05, vy: -0.05,
+  s1: 200, s2: 0, s3: 0, EE: 380, mu: 0.25, sys: 5, mat: 0, dir: 54.7, bA: 1, sg: 0, Tk: 0, v7: 0, H7: 0, V2: 0.3, E1: 380, E2: 84, Po: 0.1, bb: 2.5,
+  ph: 45, ps: 0, FF: 2000, tc: 130, sm: 0, dsp: 0, run11: 1, tau: 0.3, TK: 1200, mt: 1, rho: 10, vv: -4, bv: 3, cc: 1, mm: 0 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f1 = v => (+v).toFixed(1), f2 = v => (+v).toFixed(2), f3 = v => (+v).toFixed(3);
+function dot(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function ln(g, x1, y1, x2, y2, col, lw = 1.5, dash = []) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function poly(g, pts, col, lw = 1.5, close = false, fill = null, dash = []) { if (!pts.length) return; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (col) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.stroke(); g.setLineDash([]); } }
+function alpha(col, a) { g0.fillStyle = col; const c = g0.fillStyle; if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return c.replace(/rgba?\(([^)]*)\)/, (m, s) => { const p = s.split(',').slice(0, 3); return `rgba(${p.join(',')},${a})`; }); }
+const g0 = document.createElement('canvas').getContext('2d');
+// 对称条形图:items = [[名称, 数值, 颜色]]
+function bars(g, x0, y0, W, H, items, unit, title) {
+  const n = items.length, mx = Math.max(1e-9, ...items.map(it => Math.abs(it[1]))) * 1.15, bw = W / n * 0.55, zy = y0 + H / 2;
+  if (title) txt(g, title, x0 + W / 2, y0 - 4, C.muted, 12, 'center', 'bottom', 600);
+  ln(g, x0, zy, x0 + W, zy, C.line, 1);
+  items.forEach(([lb, v, col], i) => { const cx = x0 + W / n * (i + 0.5), h = v / mx * H / 2; g.fillStyle = col; g.fillRect(cx - bw / 2, zy - Math.max(0, h), bw, Math.abs(h));
+    txt(g, lb, cx, y0 + H + 4, C.ink, 12, 'center', 'top', 600); txt(g, (Math.abs(v) < 0.01 && v !== 0 ? v.toExponential(1) : v.toFixed(Math.abs(v) < 10 ? 2 : 1)) + (unit || ''), cx, h >= 0 ? zy - h - 3 : zy - h + 3, col, 11.5, 'center', h >= 0 ? 'bottom' : 'top', 700); });
+}
+// 斜二测投影
+const mkPr = (cx, cy, s) => (x, y, z) => [cx + s * (y - 0.5 * x), cy - s * (z - 0.38 * x)];
+const STEPS = [];
+
+/* ===================== ① 应力–应变曲线 ===================== */
+const SS = [
+  { n: 'a  Al₂O₃(脆性)', emax: 0.1, smax: 420, f: e => 3800 * e, c: 'accent', note: '线弹性直到断裂' },
+  { n: 'b  低碳钢(延性)', emax: 30, smax: 450, f: e => e < 0.12 ? 2100 * e : e < 2 ? 252 : e < 20 ? 252 + 148 * (1 - ((20 - e) / 18) ** 2) : 400 - 80 * ((e - 20) / 10) ** 2, c: 'c2', note: '弹性 → 屈服 → 硬化 → 颈缩 → 断裂' },
+  { n: 'c  橡皮(高弹性)', emax: 600, smax: 8, f: e => { const l = 1 + e / 100; return 0.4 * (l - 1 / (l * l)) + 0.02 * (l - 1) ** 3; }, c: 'c3', note: '形变极大,卸载无残余形变' }];
+STEPS.push({ tab: ['① 应力–应变曲线', '脆性 · 延性 · 弹性材料'], aT: '三类材料的拉伸应力–应变曲线(图 1.1 的定性形状)', aS: '三幅图横纵坐标量级完全不同:Al₂O₃ 断裂应变只有约 0.1%', bT: '名义 / 真实应力与应变(习题 1)', bS: '圆杆 L₀ = 25 cm,d₀ = 2.5 mm,F = 4500 N,体积不变',
+  ctl: [['prog', '拉伸进度', 0, 1, 0.01, v => Math.round(Math.min(1, v) * 100) + '%'], ['dd', '拉细后的直径 d / mm', 1.8, 2.5, 0.01, v => f2(v) + ' mm']],
+  btn: [['自动拉伸 开 / 关', () => { P.run = 1 - P.run; }], ['习题 1:d = 2.4 mm', () => { P.dd = 2.4; syncCtl(); refreshLesson(); }]],
+  lesson() { const L0 = 250, d0 = 2.5, F = 4500, d = P.dd, L = L0 * (d0 / d) ** 2, A0 = PI * d0 * d0 / 4, A = PI * d * d / 4;
+    return `<h3>① 形变与应力–应变曲线</h3>
+<p>材料在外力作用下发生形状和大小的变化称为${T('形变')}。上图三条曲线对应三种典型行为:</p>
+<div class="chain"><div><b>曲线 a(绝大多数无机材料)</b>:主要表现为${T('弹性形变')},断裂前几乎没有${T('塑性形变')},总弹性应变能非常小——这是所有${T('脆性材料')}的特征。</div>
+<div><b>曲线 b(低碳钢等延性材料)</b>:先弹性形变,接着一段弹塑性形变,然后才断裂,总变形能很大。</div>
+<div><b>曲线 c(橡皮等高分子)</b>:弹性形变极大,没有残余形变,称为弹性材料。</div></div>
+<h3>应力的定义(1.1.1)</h3>
+<div class="eq">σ = F / A  (1.1)  单位 Pa,常用 MPa = 10⁶ Pa
+名义应力 σ = F/A₀(初始面积);真实应力 σ_T = F/A(真实面积)</div>
+<p>无机材料形变总量很小,两者数值相差不大,只有高温蠕变时才显著不同,所以实际一般用${T('名义应力')}。</p>
+<h3>正应变(1.1.2)</h3>
+<div class="eq">名义应变 ε = (L₁ − L₀)/L₀ = ΔL/L₀  (1.2)
+真实应变 ε_T = ∫ dL/L(L₀→L₁)= ln(L₁/L₀)  (1.3)</div>
+<p>推导真实应变:每一瞬间的应变增量 dε = dL/L(分母是当时的长度),从 L₀ 积到 L₁ 得 ln(L₁/L₀)。由泰勒展开 ln(1+ε) = ε − ε²/2 + …,小形变时 ε_T ≈ ε。</p>
+<h3>习题 1(体积不变 → L = L₀(d₀/d)²)</h3>
+<table class="ctab"><tr><th></th><th>应力 / MPa</th><th>应变</th></tr>
+<tr><td>名义</td><td>F/A₀ = ${f1(F / A0)}</td><td>(L−L₀)/L₀ = ${f3((L - L0) / L0)}</td></tr>
+<tr><td>真实</td><td>F/A = ${f1(F / A)}</td><td>ln(L/L₀) = ${f3(Math.log(L / L0))}</td></tr></table>
+<p>当前 d = ${f2(d)} mm,拉伸后长度 L = ${f1(L / 10)} cm。真实应力 > 名义应力(截面变小),真实应变 < 名义应变(分母在变大)。</p>`; },
+  tick(dt) { if (P.run) { P.prog += dt * 0.12; if (P.prog > 1.3) P.prog = 0; } },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, cw = W / 3, p = Math.min(1, P.prog);
+    SS.forEach((m, i) => { g.save(); g.translate(cw * i, 0); const col = C[m.c];
+      const ax = axes(g, cw, H, { x0: 0, x1: m.emax, y0: 0, y1: m.smax, L: 44, T: 26, B: 34, xl: '应变 / %', yl: 'σ / MPa' });
+      curve(g, m.f, 0, m.emax, ax.X, ax.Y, alpha(col, 0.25), 1.5);
+      const e = p * m.emax; curve(g, m.f, 0, Math.max(1e-6, e), ax.X, ax.Y, col, 3);
+      dot(g, ax.X(e), ax.Y(m.f(e)), 5, col);
+      txt(g, m.n, cw / 2 + 10, 12, col, 13, 'center', 'middle', 700);
+      if (P.prog >= 1 && i < 2) pill(g, '断裂', ax.X(m.emax) - 20, ax.Y(m.f(m.emax)) - 14, C.gap);
+      if (i === 1) { pill(g, '屈服', ax.X(2), ax.Y(252) - 14, C.muted, 'center', 11); pill(g, '颈缩', ax.X(25), ax.Y(395) - 16, C.muted, 'center', 11); }
+      txt(g, m.note, cw / 2 + 10, H - 6, C.muted, 11, 'center', 'bottom', 500);
+      g.restore(); }); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, L0 = 250, d0 = 2.5, d = P.dd, L = L0 * (d0 / d) ** 2, sc = (W - 60) / 300;
+    const rod = (y, len, dia, col, lb) => { const h = dia * 10; g.fillStyle = alpha(col, 0.25); g.fillRect(30, y - h / 2, len * sc, h); g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(30, y - h / 2, len * sc, h);
+      txt(g, lb, 30, y - h / 2 - 6, col, 12, 'left', 'bottom', 700); };
+    rod(H * 0.22, L0, d0, C.muted, `受力前:L₀ = 25.0 cm,d₀ = 2.50 mm`); rod(H * 0.5, L, d, C.accent, `受力后:L = ${f1(L / 10)} cm,d = ${f2(d)} mm(直径放大 10 倍画)`);
+    arrow(g, 30 + L * sc, H * 0.5, 30 + L * sc + 22, H * 0.5, C.gap); txt(g, 'F', 30 + L * sc + 26, H * 0.5, C.gap, 13, 'left');
+    const A0 = PI * d0 * d0 / 4, A = PI * d * d / 4;
+    txt(g, `名义:σ = F/A₀ = ${f1(4500 / A0)} MPa   ε = ${f3((L - L0) / L0)}`, 30, H * 0.74, C.ink, 13, 'left', 'middle', 600);
+    txt(g, `真实:σ_T = F/A = ${f1(4500 / A)} MPa   ε_T = ${f3(Math.log(L / L0))}`, 30, H * 0.86, C.accent, 13, 'left', 'middle', 700); }
+});
+
+/* ===================== ② 应力分量 ===================== */
+function stressRot(th) { const c = (P.sx2 + P.sy2) / 2, d = (P.sx2 - P.sy2) / 2, a = 2 * th; return [c + d * Math.cos(a) + P.txy * Math.sin(a), -d * Math.sin(a) + P.txy * Math.cos(a), c - d * Math.cos(a) - P.txy * Math.sin(a)]; }
+STEPS.push({ tab: ['② 应力分量', '6 个分量 · 莫尔圆'], aT: '体积元上的 9 个应力分量(图 1.2)', aS: '红 = 法向应力,蓝 = 剪应力;下标:第一个字母 = 作用面法线,第二个 = 应力方向', bT: '平面应力的坐标变换:截面转 θ,莫尔圆上的点转 2θ', bS: '左:转过 θ 的体积元;右:σ–τ 平面',
+  ctl: [['sx2', 'σx / MPa', -200, 200, 5, v => v], ['sy2', 'σy / MPa', -200, 200, 5, v => v], ['txy', 'τxy / MPa', -150, 150, 5, v => v], ['th', '截面转角 θ / °', 0, 180, 1, v => v + '°']],
+  lesson() { const c = (P.sx2 + P.sy2) / 2, R = Math.hypot((P.sx2 - P.sy2) / 2, P.txy), [s, t] = stressRot(P.th * PI / 180), tp = 0.5 * Math.atan2(2 * P.txy, P.sx2 - P.sy2) * 180 / PI;
+    return `<h3>② 一点的应力状态</h3>
+<p>围绕材料内任一点取一个体积元,6 个面都垂直于坐标轴。每个面上有 1 个${T('法向应力')}和 2 个${T('剪应力')},共 9 个分量:σxx、σyy、σzz,τxy、τxz、τyx、τyz、τzx、τzy。</p>
+<div class="chain"><div><b>符号</b>:法向应力正 = 拉,负 = 压。剪应力:面的外法线指向坐标正方向时,剪应力指向坐标正方向为正;外法线指向负方向时,指向负方向为正。图 1.2 中所有分量都是正的。</div>
+<div><b>平衡条件</b>:两相对平行面上的法向应力大小相等、正负号相同。</div>
+<div><b>${T('剪应力互等定理')}</b>:对体积元中心取力矩平衡,τxy·(dy dz)·dx = τyx·(dx dz)·dy ⇒ τxy = τyx,余类推。</div></div>
+<p>所以一点的应力状态由 6 个分量决定:σx、σy、σz、τxy、τyz、τzx(法向应力下标可省去一个字母)。法向应力导致伸长或缩短,剪应力引起剪切畸变。</p>
+<h3>补充:换个截面看,应力会变(为第 ⑩ 步分剪应力做准备)</h3>
+<p>取法线与 x 轴成 θ 的斜截面,对三角形微元列力平衡(高数里的投影):</p>
+<div class="eq">σθ = (σx+σy)/2 + (σx−σy)/2·cos2θ + τxy·sin2θ
+τθ = −(σx−σy)/2·sin2θ + τxy·cos2θ</div>
+<p>消去 θ:(σθ − c)² + τθ² = R²,这就是${T('莫尔圆')}:圆心 c = ${f1(c)} MPa,半径 R = ${f1(R)} MPa。</p>
+<div class="eq">当前 θ = ${P.th}°:σθ = ${f1(s)} MPa,τθ = ${f1(t)} MPa
+${T('主应力')} σ₁ = ${f1(c + R)},σ₂ = ${f1(c - R)} MPa(主方向 θp = ${f1(tp)}°)
+最大剪应力 τmax = R = ${f1(R)} MPa,在与主方向成 45° 的面上</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, s = Math.min(W, H) * 0.2, pr = mkPr(W * 0.47, H * 0.56, s);
+    [[[1, 0, 0], 'x'], [[0, 1, 0], 'y'], [[0, 0, 1], 'z']].forEach(([v, n]) => { const a = pr(0, 0, 0), b = pr(v[0] * 2.6, v[1] * 2.6, v[2] * 2.6); ln(g, a[0], a[1], b[0], b[1], C.muted, 1, [4, 4]); txt(g, n, b[0], b[1] - 8, C.muted, 13, 'center', 'middle', 700); });
+    const F = [[[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]];
+    F.forEach((f, i) => poly(g, f.map(p => pr(...p)), C.ink, 1.5, true, alpha(C.c2, 0.06 + 0.04 * i)));
+    const pul = 1 + 0.06 * Math.sin(P.t * 3);
+    const A = (p, q, col, lb) => { const a = pr(...p), b = pr(...q); arrow(g, a[0], a[1], a[0] + (b[0] - a[0]) * pul, a[1] + (b[1] - a[1]) * pul, col, 2.2); txt(g, lb, b[0] + (b[0] - a[0]) * 0.18, b[1] + (b[1] - a[1]) * 0.18, col, 13, 'center', 'middle', 700); };
+    A([1, 0, 0], [2, 0, 0], C.accent, 'σxx'); A([1, 0.08, 0], [1, 0.85, 0], C.c2, 'τxy'); A([1, 0, 0.08], [1, 0, 0.85], C.c2, 'τxz');
+    A([0, 1, 0], [0, 2, 0], C.accent, 'σyy'); A([0.08, 1, 0], [0.9, 1, 0], C.c2, 'τyx'); A([0, 1, 0.08], [0, 1, 0.85], C.c2, 'τyz');
+    A([0, 0, 1], [0, 0, 2], C.accent, 'σzz'); A([0.08, 0, 1], [0.9, 0, 1], C.c2, 'τzx'); A([0, 0.08, 1], [0, 0.85, 1], C.c2, 'τzy');
+    txt(g, 'τxy = τyx,τyz = τzy,τzx = τxz → 只剩 6 个独立分量', W / 2, H - 10, C.ink, 13, 'center', 'bottom', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, th = P.th * PI / 180, [s, t, s2] = stressRot(th);
+    const cx = W * 0.22, cy = H * 0.5, h = Math.min(W * 0.2, H * 0.4) * 0.55, sc = h * 0.8 / 150;
+    const S = (mx, my) => [cx + mx, cy - my], rot = (x, y) => [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)];
+    poly(g, [[-h, -h], [h, -h], [h, h], [-h, h]].map(p => S(...p)), C.muted, 1, true, null, [4, 4]);
+    poly(g, [[-h, -h], [h, -h], [h, h], [-h, h]].map(p => S(...rot(...p))), C.ink, 1.8, true, alpha(C.c2, 0.08));
+    const n = [Math.cos(th), Math.sin(th)], m = [-Math.sin(th), Math.cos(th)];
+    const vec = (base, dir, val, col) => { if (Math.abs(val) < 1) return; const L = val * sc, b = S(base[0], base[1]); const e = S(base[0] + dir[0] * L, base[1] + dir[1] * L); arrow(g, b[0], b[1], e[0], e[1], col, 2); };
+    [1, -1].forEach(sg => { vec([n[0] * h * sg, n[1] * h * sg], [n[0] * sg, n[1] * sg], s, C.accent); vec([m[0] * h * sg, m[1] * h * sg], [m[0] * sg, m[1] * sg], s2, C.accent);
+      vec([n[0] * h * sg, n[1] * h * sg], [m[0] * sg, m[1] * sg], t, C.c2); vec([m[0] * h * sg, m[1] * h * sg], [n[0] * sg, n[1] * sg], t, C.c2); });
+    txt(g, `σθ = ${f1(s)}  τθ = ${f1(t)}`, cx, H - 8, C.ink, 12.5, 'center', 'bottom', 700);
+    g.save(); g.translate(W * 0.45, 0); const ax = axes(g, W * 0.55, H, { x0: -260, x1: 260, y0: -200, y1: 200, L: 40, xl: 'σ / MPa', yl: 'τ / MPa' });
+    const c = (P.sx2 + P.sy2) / 2, R = Math.hypot((P.sx2 - P.sy2) / 2, P.txy);
+    g.strokeStyle = C.c2; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 100; i++) { const a = TAU * i / 100, x = ax.X(c + R * Math.cos(a)), y = ax.Y(R * Math.sin(a)); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    ln(g, ax.X(P.sx2), ax.Y(P.txy), ax.X(P.sy2), ax.Y(-P.txy), C.muted, 1.2, [4, 3]);
+    dot(g, ax.X(P.sx2), ax.Y(P.txy), 4, C.muted); txt(g, 'x 面', ax.X(P.sx2) + 6, ax.Y(P.txy) - 8, C.muted, 11, 'left');
+    ln(g, ax.X(c), ax.Y(0), ax.X(s), ax.Y(t), C.accent, 1.5); dot(g, ax.X(s), ax.Y(t), 6, C.accent); txt(g, 'θ 面 (σθ, τθ)', ax.X(s) + 8, ax.Y(t) - 10, C.accent, 12, 'left', 'middle', 700);
+    dot(g, ax.X(c + R), ax.Y(0), 4, C.gap); dot(g, ax.X(c - R), ax.Y(0), 4, C.gap); txt(g, 'σ₁', ax.X(c + R), ax.Y(0) + 12, C.gap, 12); txt(g, 'σ₂', ax.X(c - R), ax.Y(0) + 12, C.gap, 12);
+    g.restore(); }
+});
+
+/* ===================== ③ 应变 ===================== */
+STEPS.push({ tab: ['③ 应变分量', '位移梯度 → ε、γ'], aT: '体积元 OACB 的变形(图 1.3,形变已放大)', aS: '虚线 = 变形前;实线 = 变形后;灰箭头 = 各点位移 (u, v)', bT: '由位移梯度读出应变分量', bS: '线性近似值 vs 精确几何值',
+  ctl: [['ux', '∂u/∂x', -0.3, 0.3, 0.01, f2], ['uy', '∂u/∂y', -0.3, 0.3, 0.01, f2], ['vx', '∂v/∂x', -0.3, 0.3, 0.01, f2], ['vy', '∂v/∂y', -0.3, 0.3, 0.01, f2]],
+  btn: [['单向伸长', () => { Object.assign(P, { ux: 0.2, uy: 0, vx: 0, vy: -0.05 }); syncCtl(); refreshLesson(); }], ['纯剪切', () => { Object.assign(P, { ux: 0, uy: 0.15, vx: 0.15, vy: 0 }); syncCtl(); refreshLesson(); }], ['纯转动(无应变)', () => { Object.assign(P, { ux: 0, uy: -0.2, vx: 0.2, vy: 0 }); syncCtl(); refreshLesson(); }]],
+  lesson() { const g = P.uy + P.vx, w = (P.vx - P.uy) / 2;
+    return `<h3>③ 一点的应变状态</h3>
+<p>应变描述外力作用下物体内部各质点之间的相对位移,分为正应变和${T('剪切应变')}两类。设 O 点沿 x、y、z 的位移分量为 u、v、w。</p>
+<div class="chain"><div><b>正应变</b>:x 轴上 O 邻近的 A 点(OA = dx)位移是 u + (∂u/∂x)dx(一阶泰勒展开)。线元伸长了 (∂u/∂x)dx,所以
+<div class="eq">εx = ∂u/∂x,εy = ∂v/∂y,εz = ∂w/∂z  (1.4)</div></div>
+<div><b>剪切应变</b>:A 点沿 y 方向的位移是 v + (∂v/∂x)dx,OA 转过的小角 ≈ (∂v/∂x)dx / dx = ∂v/∂x;同理 OB 向 x 转过 ∂u/∂y。原来的直角 ∠AOB 减小了两者之和:
+<div class="eq">γxy = ∂u/∂y + ∂v/∂x,γyz = ∂v/∂z + ∂w/∂y,γzx = ∂w/∂x + ∂u/∂z  (1.5)</div></div></div>
+<p>和应力一样,一点的应变状态由 6 个分量 εx、εy、εz、γxy、γyz、γzx 决定。</p>
+<div class="eq">当前:εx = ${f2(P.ux)},εy = ${f2(P.vy)},γxy = ${f2(g)},刚体转动 ω = (∂v/∂x − ∂u/∂y)/2 = ${f2(w)}</div>
+<p><b>试一试“纯转动”</b>:∂v/∂x = −∂u/∂y 时 γxy = 0、εx = εy = 0,方块只是整体转了一下,没有形变——所以剪切应变必须是两个偏导数之<b>和</b>,而反对称部分是转动。滑块拉大时右图的“精确值”与线性值分开,说明式 (1.4)(1.5) 只适用于小形变。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, s = Math.min(W * 0.42, H * 0.6), ox = W * 0.3, oy = H * 0.82;
+    const S = (x, y) => [ox + x * s, oy - y * s], D = (x, y) => [x + P.ux * x + P.uy * y, y + P.vx * x + P.vy * y];
+    for (let i = 0; i <= 4; i++) { ln(g, ...S(i / 4, 0), ...S(i / 4, 1), C.line, 1, [3, 3]); ln(g, ...S(0, i / 4), ...S(1, i / 4), C.line, 1, [3, 3]); }
+    for (let i = 0; i <= 4; i++) { poly(g, Array.from({ length: 5 }, (_, j) => S(...D(i / 4, j / 4))), alpha(C.c2, 0.5), 1); poly(g, Array.from({ length: 5 }, (_, j) => S(...D(j / 4, i / 4))), alpha(C.c2, 0.5), 1); }
+    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const a = S(i / 4, j / 4), b = S(...D(i / 4, j / 4)); arrow(g, a[0], a[1], b[0], b[1], C.muted, 1); }
+    poly(g, [S(0, 0), S(1, 0), S(1, 1), S(0, 1)], C.muted, 1.5, true, null, [5, 4]);
+    poly(g, [S(...D(0, 0)), S(...D(1, 0)), S(...D(1, 1)), S(...D(0, 1))], C.c2, 2.4, true, alpha(C.c2, 0.08));
+    const A1 = D(1, 0), B1 = D(0, 1);
+    ln(g, ...S(1, 0), ...S(A1[0], 0), C.accent, 2.5); ln(g, ...S(A1[0], 0), ...S(A1[0], A1[1]), C.gap, 2.5);
+    ln(g, ...S(0, 1), ...S(0, B1[1]), C.accent, 2.5); ln(g, ...S(0, B1[1]), ...S(B1[0], B1[1]), C.gap, 2.5);
+    txt(g, '(∂u/∂x)dx', S(1 + P.ux / 2, 0)[0], S(0, 0)[1] + 14, C.accent, 12); txt(g, '(∂v/∂x)dx', S(A1[0], 0)[0] + 8, S(0, A1[1] / 2)[1], C.gap, 12, 'left');
+    txt(g, '(∂v/∂y)dy', S(0, 0)[0] - 8, S(0, 1 + P.vy / 2)[1], C.accent, 12, 'right'); txt(g, '(∂u/∂y)dy', S(B1[0] / 2, 0)[0], S(0, B1[1])[1] - 12, C.gap, 12);
+    [['O', 0, 0], ['A', 1, 0], ['B', 0, 1], ['C', 1, 1]].forEach(([n, x, y]) => { const p = S(x, y), q = S(...D(x, y)); txt(g, n, p[0] - 8, p[1] + 10, C.muted, 12); dot(g, q[0], q[1], 4, C.c2); if (n !== 'O') txt(g, n + '′', q[0] + 10, q[1] - 8, C.c2, 13, 'left', 'middle', 700); });
+    const a1 = Math.atan2(A1[1], A1[0]), b1 = Math.atan2(B1[1], B1[0]), o0 = S(0, 0); g.strokeStyle = C.gap; g.lineWidth = 1.5; g.beginPath(); g.arc(o0[0], o0[1], s * 0.18, -b1, -a1); g.stroke();
+    txt(g, `∠A′OB′ = ${f1((b1 - a1) * 180 / PI)}°`, o0[0] + s * 0.2, o0[1] - s * 0.22, C.gap, 12, 'left', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, A1 = [1 + P.ux, P.vx], B1 = [P.uy, 1 + P.vy];
+    const ex = Math.hypot(...A1) - 1, ey = Math.hypot(...B1) - 1, gm = PI / 2 - (Math.atan2(B1[1], B1[0]) - Math.atan2(A1[1], A1[0]));
+    bars(g, 20, 34, W * 0.55 - 30, H - 80, [['εx', P.ux, C.accent], ['εy', P.vy, C.accent], ['γxy', P.uy + P.vx, C.c2], ['ω', (P.vx - P.uy) / 2, C.muted]], '', '线性近似(式 1.4、1.5)');
+    bars(g, W * 0.58, 34, W * 0.42 - 20, H - 80, [['εx', ex, C.accent], ['εy', ey, C.accent], ['γxy', gm, C.c2]], '', '精确几何值'); }
+});
+
+/* ===================== ④ 胡克定律 ===================== */
+function hooke() { const E = P.EE * 1000, m = P.mu; return [(P.s1 - m * (P.s2 + P.s3)) / E, (P.s2 - m * (P.s3 + P.s1)) / E, (P.s3 - m * (P.s1 + P.s2)) / E]; }
+STEPS.push({ tab: ['④ 胡克定律', 'E · μ · G · K'], aT: '长方体在三向正应力作用下的形变(形变已放大)', aS: '虚线 = 原形;实线 = 受力后;箭头 = 作用在面上的正应力', bT: '三个正应变与体积变化(×10⁻³)', bS: 'εi = [σi − μ(σj + σk)]/E',
+  ctl: [['s1', 'σx / MPa', -400, 400, 10, v => v], ['s2', 'σy / MPa', -400, 400, 10, v => v], ['s3', 'σz / MPa', -400, 400, 10, v => v], ['EE', '弹性模量 E / GPa', 50, 450, 5, v => v], ['mu', '泊松比 μ', 0, 0.5, 0.01, f2]],
+  btn: [['单向拉伸', () => { Object.assign(P, { s1: 200, s2: 0, s3: 0 }); syncCtl(); refreshLesson(); }], ['等静压', () => { Object.assign(P, { s1: -200, s2: -200, s3: -200 }); syncCtl(); refreshLesson(); }], ['纯剪切 σx = −σy', () => { Object.assign(P, { s1: 200, s2: -200, s3: 0 }); syncCtl(); refreshLesson(); }]],
+  lesson() { const [e1, e2, e3] = hooke(), E = P.EE, m = P.mu, G = E / (2 * (1 + m)), K = m < 0.4999 ? E / (3 * (1 - 2 * m)) : Infinity;
+    return `<h3>④ 各向同性体的弹性常数(1.2.1)</h3>
+<p>应力不太高时,无机材料、金属、木材等在室温下表现为单纯的弹性变形,用${T('胡克定律')}描述。长方体只在垂直 x 轴的两面受 σx 时(图 1.4),各向同性体不会改变角度:</p>
+<div class="eq">εx = σx / E  (1.6)    ${T('弹性模量')} E 单位 Pa,常用 GPa = 10⁹ Pa
+y、z 方向同时收缩:εy = εz = −μ σx / E  (1.7–1.8)  μ = ${T('泊松比')}</div>
+<p>三向同时受力时用<b>叠加原理</b>(线弹性):每个应力单独产生的应变加起来</p>
+<div class="eq">εx = [σx − μ(σy + σz)]/E,εy = [σy − μ(σz + σx)]/E,εz = [σz − μ(σx + σy)]/E  (1.9)
+剪切:γ = τ/G  (1.10)   G = ${T('剪切模量')}</div>
+<h3>为什么 G = E/[2(1+μ)](1.11)</h3>
+<p>按“纯剪切”:σx = τ、σy = −τ。由第 ② 步莫尔圆,45° 面上正好是纯剪应力 τ。由 (1.9):εx − εy = 2τ(1+μ)/E;而 45° 方向上的直角变化 γ = εx − εy(莫尔应变圆同理)。所以 γ = 2(1+μ)τ/E,即 G = E/[2(1+μ)]。</p>
+<h3>体积模量(1.12–1.14)</h3>
+<p>等静压 σx = σy = σz = −p:εx = εy = εz = −p(1−2μ)/E。体积 V = l₁l₂l₃,ΔV/V = (1+εx)(1+εy)(1+εz) − 1,略去二次以上小量 ≈ εx + εy + εz = 3ε,于是</p>
+<div class="eq">${T('体积模量')} K = −p/(ΔV/V) = E / [3(1 − 2μ)]</div>
+<div class="eq">当前:εx = ${(e1 * 1e3).toFixed(3)}‰,εy = ${(e2 * 1e3).toFixed(3)}‰,εz = ${(e3 * 1e3).toFixed(3)}‰
+ΔV/V ≈ ${((e1 + e2 + e3) * 1e3).toFixed(3)}‰ = (1−2μ)(σx+σy+σz)/E
+G = ${f1(G)} GPa,K = ${isFinite(K) ? f1(K) + ' GPa' : '∞(不可压缩)'}</div>
+<p>μ → 0.5 时 1 − 2μ → 0,体积不变、K → ∞;金属 μ 一般 0.29–0.33,无机材料 0.2–0.25。多晶体晶粒很多且随机排列,硅酸盐玻璃等非晶态固体,宏观上都可当作各向同性体。</p>
+<table class="ctab"><tr><th>材料(表 1.1)</th><th>E/GPa</th><th>材料</th><th>E/GPa</th></tr>
+<tr><td>氧化铝晶体</td><td>380</td><td>密实 SiC(气孔率 5%)</td><td>470</td></tr>
+<tr><td>烧结氧化铝(气孔率 5%)</td><td>366</td><td>烧结稳定 ZrO₂(5%)</td><td>150</td></tr>
+<tr><td>高铝瓷(90–95% Al₂O₃)</td><td>366</td><td>莫来石瓷</td><td>69</td></tr>
+<tr><td>烧结氧化铍(5%)</td><td>310</td><td>热压氮化硅</td><td>300(另有滑石瓷 69)</td></tr>
+<tr><td>热压 BN(5%)</td><td>110</td><td>BaTiO₃</td><td>123</td></tr>
+<tr><td>烧结 MgO(5%)</td><td>210</td><td>CaF₂</td><td>—</td></tr>
+<tr><td>烧结 MoSi₂(5%)</td><td>407</td><td>钠钙玻璃</td><td>~60–70</td></tr>
+<tr><td>烧结 TiC(5%)</td><td>310</td><td>硼硅酸盐玻璃</td><td>~60</td></tr>
+<tr><td>烧结 MgAl₂O₄(5%)</td><td>238</td><td colspan="2" style="color:var(--muted)">扫描件个别数字不清,以课本为准</td></tr></table>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, e = hooke(), mx = Math.max(1e-9, ...e.map(Math.abs)), k = 0.28 / mx, s = Math.min(W, H) * 0.2, pr = mkPr(W * 0.45, H * 0.55, s);
+    const box = (a, b, c, col, lw, fill, dash) => { [[[a, -b, -c], [a, b, -c], [a, b, c], [a, -b, c]], [[-a, b, -c], [a, b, -c], [a, b, c], [-a, b, c]], [[-a, -b, c], [a, -b, c], [a, b, c], [-a, b, c]]].forEach(f => poly(g, f.map(p => pr(...p)), col, lw, true, fill, dash)); };
+    box(1, 1, 1, C.muted, 1.2, null, [5, 4]);
+    box(1 + k * e[0], 1 + k * e[1], 1 + k * e[2], C.c2, 2, alpha(C.c2, 0.08));
+    const sv = [P.s1, P.s2, P.s3], ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], nm = ['σx', 'σy', 'σz'];
+    ax.forEach((v, i) => { if (!sv[i]) return; const d = 1 + k * e[i], L = Math.abs(sv[i]) / 400 * 1.2 + 0.3; const p1 = v.map(c => c * (d + 0.08)), p2 = v.map(c => c * (d + 0.08 + L)); const a = pr(...p1), b = pr(...p2);
+      if (sv[i] > 0) arrow(g, a[0], a[1], b[0], b[1], C.accent, 2.4); else arrow(g, b[0], b[1], a[0], a[1], C.accent, 2.4); txt(g, `${nm[i]} = ${sv[i]}`, b[0] + 4, b[1] - 10, C.accent, 12, 'left', 'middle', 700); });
+    txt(g, `形变放大 ${k.toExponential(1)} 倍`, 12, H - 10, C.muted, 12, 'left', 'bottom', 600); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, e = hooke();
+    bars(g, 20, 30, W - 40, H - 90, [['εx', e[0] * 1e3, C.accent], ['εy', e[1] * 1e3, C.accent], ['εz', e[2] * 1e3, C.accent], ['ΔV/V', (e[0] + e[1] + e[2]) * 1e3, C.c2]], '‰', '应变 / ‰');
+    const G = P.EE / (2 * (1 + P.mu)), K = P.mu < 0.4999 ? P.EE / (3 * (1 - 2 * P.mu)) : Infinity;
+    txt(g, `G = E/2(1+μ) = ${f1(G)} GPa    K = E/3(1−2μ) = ${isFinite(K) ? f1(K) : '∞'} GPa`, W / 2, H - 10, C.ink, 13, 'center', 'bottom', 700); }
+});
+
+/* ===================== ⑤ 单晶弹性常数 ===================== */
+const SYSN = ['三斜', '单斜', '斜方', '四方', '六方', '立方', '各向同性'], SYSK = [21, 13, 9, 6, 5, 3, 2];
+function lab(s, i, j) { const k = '' + i + j;
+  if (s === 0) return 'S' + k;
+  if (s === 1) return ['11', '12', '13', '15', '22', '23', '25', '33', '35', '44', '46', '55', '66'].includes(k) ? 'S' + k : '';
+  if (!['11', '12', '13', '22', '23', '33', '44', '55', '66'].includes(k)) return '';
+  if (s === 2) return 'S' + k;
+  const M = { 3: { 22: 'S11', 23: 'S13', 55: 'S44' }, 4: { 22: 'S11', 23: 'S13', 55: 'S44', 66: '2(S11−S12)' }, 5: { 22: 'S11', 33: 'S11', 13: 'S12', 23: 'S12', 55: 'S44', 66: 'S44' }, 6: { 22: 'S11', 33: 'S11', 13: 'S12', 23: 'S12', 44: '2(S11−S12)', 55: '2(S11−S12)', 66: '2(S11−S12)' } }[s];
+  return M[k] || 'S' + k; }
+const MATS = [['MgO', 4.03, -0.94, 6.47], ['Cu', 14.98, -6.29, 13.25], ['α-Fe', 7.57, -2.82, 8.59], ['Al', 15.82, -5.73, 35.33], ['W', 2.57, -0.73, 6.60]];
+function EG(mat, n) { const [, s11, s12, s44] = MATS[mat], J = n[0] * n[0] * n[1] * n[1] + n[1] * n[1] * n[2] * n[2] + n[2] * n[2] * n[0] * n[0], A = s11 - s12 - s44 / 2; return [1000 / (s11 - 2 * A * J), 1000 / (s44 + 4 * A * J)]; }
+const dirN = th => [Math.sin(th) / Math.SQRT2, Math.sin(th) / Math.SQRT2, Math.cos(th)];
+STEPS.push({ tab: ['⑤ 单晶弹性常数', 'Sij · 方向性'], aT: '', aS: '同色格子相等;空白格 = 0;对角线以下与上方对称(Sij = Sji)', bT: '立方单晶的弹性模量随方向变化(在 (1̄10) 面内)', bS: '实线 E,虚线 G;红线 = 当前方向',
+  ctl: [['sys', '晶系', 0, 6, 1, v => SYSN[v] + `(${SYSK[v]} 个独立常数)`], ['mat', '立方晶体', 0, 4, 1, v => MATS[v][0]], ['dir', '方向:从 [001] 转向 [110] 的角 / °', 0, 90, 0.5, v => (+v).toFixed(1) + '°']],
+  lesson() { const n = dirN(P.dir * PI / 180), [E, G] = EG(P.mat, n), d = [[0, 0, 1], [1 / Math.SQRT2, 1 / Math.SQRT2, 0], [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)]].map(v => EG(P.mat, v)), m = MATS[P.mat];
+    return `<h3>⑤ 单晶的弹性常数(1.2.2,田莳 7.1.1)</h3>
+<p>单晶、有织构的材料、纤维增强复合材料都有明显的方向性,Ex ≠ Ey ≠ Ez,要用${T('广义胡克定律')}。只受 σx 时 y 方向的应变 εy = S21σx(式 1.15),S 叫${T('弹性柔顺系数')}:<b>十位数是应变方向,个位数是所受应力方向</b>。三向受力时,剪应力也会影响正应变,正应力也会影响剪应变:</p>
+<div class="eq">εi = Σⱼ Sij σj  (i, j = 1…6;4 = yz,5 = zx,6 = xy)  (1.16)
+σi = Σⱼ Cij εj  (田莳 7.4a,Cij = ${T('刚度常数')})</div>
+<p><b>为什么只有 21 个</b>:田莳的推导是把 σx = f₁(εx, …, γxy) 在零点泰勒展开、略去二次项,系数就是 C1j = ∂f₁/∂εj;再由弹性应变能 w = ½ Σ Cij εi εj 存在,得 Cij = ∂²w/∂εi∂εj = Cji(混合偏导数与次序无关)——这就是“倒顺关系”Sij = Sji,36 个减为 21 个。晶体对称性越高,独立常数越少:</p>
+<table class="ctab"><tr><th>三斜</th><th>单斜</th><th>斜方</th><th>四方</th><th>六方</th><th>立方</th><th>各向同性</th></tr><tr><td>21</td><td>13</td><td>9</td><td>6</td><td>5</td><td>3</td><td>2</td></tr></table>
+<p>斜方晶系剪应力只影响本平行平面的 γ,不影响正应变,剩 9 个;六方 5 个(S11、S33、S44、S66、S13 等);立方 3 个(S11、S12、S44);各向同性体再多一个约束 S44 = 2(S11 − S12),这正是 G = E/2(1+μ)(1/E = S11,μ = −S12/S11)。注意一般 Cij ≠ 1/Sij,C 与 S 是互逆矩阵。</p>
+<h3>立方晶体任意方向的 E、G(1.17)</h3>
+<div class="eq">1/E = S11 − 2(S11 − S12 − S44/2)(l₁²l₂² + l₂²l₃² + l₃²l₁²)
+1/G = S44 + 4(S11 − S12 − S44/2)(l₁²l₂² + l₂²l₃² + l₃²l₁²)</div>
+<p>l₁、l₂、l₃ 是${T('方向余弦')}。当前 ${m[0]}(S11 = ${m[1]},S12 = ${m[2]},S44 = ${m[3]},单位 10⁻¹² Pa⁻¹):方向 (${n.map(f3).join(', ')}),E = ${f1(E)} GPa,G = ${f1(G)} GPa。</p>
+<table class="ctab"><tr><th>${m[0]}</th><th>〈100〉</th><th>〈110〉</th><th>〈111〉</th></tr><tr><td>E / GPa</td><td>${f1(d[0][0])}</td><td>${f1(d[1][0])}</td><td>${f1(d[2][0])}</td></tr><tr><td>G / GPa</td><td>${f1(d[0][1])}</td><td>${f1(d[1][1])}</td><td>${f1(d[2][1])}</td></tr></table>
+<p>MgO 结果与表 1.2 一致(248.2 / 316.4 / 348.9 GPa;G 154.6 / 121.9 / 113.8 GPa)。S11 − S12 − S44/2 = 0 时与方向无关(W 几乎如此);它为正时 〈111〉 最硬、〈100〉 最软——田莳表 7.5 说立方晶系多数金属单晶正是 [111] 的 E 最大、[100] 最小,而 G 恰相反。Cu、Fe、Al、W 的柔顺系数为常见文献值。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, s = P.sys, cs = Math.min((W - 60) / 6, (H - 50) / 6), x0 = (W - cs * 6) / 2, y0 = 34, pal = [C.accent, C.c2, C.c3, C.gap, C.c1, C.wave, C.pos, C.neg, C.atom];
+    const cols = {}; let ci = 0;
+    for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) { const L = lab(s, Math.min(i, j), Math.max(i, j)), x = x0 + (j - 1) * cs, y = y0 + (i - 1) * cs;
+      g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(x, y, cs, cs);
+      if (L) { const key = L.startsWith('2') ? L : L; if (!(key in cols)) cols[key] = pal[ci++ % pal.length]; g.fillStyle = alpha(cols[key], j < i ? 0.12 : 0.3); g.fillRect(x + 1, y + 1, cs - 2, cs - 2); txt(g, L, x + cs / 2, y + cs / 2, j < i ? C.muted : C.ink, Math.min(13, cs * 0.22), 'center', 'middle', 700); } }
+    txt(g, `${SYSN[s]}:独立柔顺系数 ${SYSK[s]} 个`, W / 2, 16, C.ink, 14, 'center', 'middle', 700); this.aT = `6×6 柔顺系数矩阵 Sij(${SYSN[s]})`; $('aTitle').textContent = this.aT; },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, cx = W * 0.4, cy = H * 0.52, R = Math.min(W * 0.36, H * 0.44);
+    let mx = 0; const pts = []; for (let i = 0; i <= 360; i++) { const th = i * PI / 180, e = EG(P.mat, dirN(th)); pts.push([th, e[0], e[1]]); mx = Math.max(mx, e[0], e[1]); }
+    [0.25, 0.5, 0.75, 1].forEach(f => { g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R * f, 0, TAU); g.stroke(); txt(g, (mx * f).toFixed(0), cx + 3, cy - R * f - 6, C.muted, 10, 'left'); });
+    const P2 = (th, r) => [cx + Math.sin(th) * r / mx * R, cy - Math.cos(th) * r / mx * R];
+    poly(g, pts.map(p => P2(p[0], p[1])), C.c2, 2.4, true, alpha(C.c2, 0.08)); poly(g, pts.map(p => P2(p[0], p[2])), C.c3, 1.8, true, null, [5, 4]);
+    [['[001]', 0], ['[111]', Math.atan(Math.SQRT2)], ['[110]', PI / 2]].forEach(([n, th]) => { if (th < 0) return; const p = P2(th, mx * 1.08); ln(g, cx, cy, ...P2(th, mx), C.line, 1, [2, 3]); txt(g, n, p[0], p[1], C.muted, 12, 'center', 'middle', 700); });
+    const th = P.dir * PI / 180, e = EG(P.mat, dirN(th)); ln(g, cx, cy, ...P2(th, e[0]), C.accent, 2.4); dot(g, ...P2(th, e[0]), 5, C.accent);
+    txt(g, MATS[P.mat][0], W * 0.8, 24, C.ink, 15, 'center', 'middle', 700); txt(g, `E = ${f1(e[0])} GPa`, W * 0.8, 50, C.c2, 13, 'center', 'middle', 700); txt(g, `G = ${f1(e[1])} GPa`, W * 0.8, 70, C.c3, 13, 'center', 'middle', 700); }
+});
+
+/* ===================== ⑥ 弹性模量的物理本质 ===================== */
+const UU = (r, k) => k * (-1 / r + 1 / (9 * r ** 9)), FF6 = (r, k) => k * (-1 / (r * r) + 1 / r ** 10), dF6 = (r, k) => k * (2 / r ** 3 - 10 / r ** 11);
+const HAL = [['LiF', 2.01, 66.5], ['NaF', 2.31, 46.5], ['KF', 2.67, 30.5], ['NaCl', 2.82, 24.0], ['NaBr', 2.98, 19.9], ['KCl', 3.15, 17.4], ['KBr', 3.30, 14.8], ['NaI', 3.23, 15.1], ['KI', 3.53, 11.7]];
+STEPS.push({ tab: ['⑥ E 的物理本质', '势能 · 结合力曲线'], aT: '双原子势能 U(r) 与相互作用力 F(r)(离子键:吸引 1/r,排斥 1/r⁹)', aS: '红点 = 当前原子间距;红线 = 该点 F(r) 的切线,斜率 ∝ E;虚线 = 结合力弱的曲线 1', bT: '碱卤晶体:体积模量 K ∝ 1/r₀⁴(田莳图 7.2)', bS: '曲线 = 理论 K = M e²(m−1)/(18·4πε₀ r₀⁴),点 = 实验值(约)',
+  ctl: [['bA', '结合强度(曲线 1 → 曲线 2)', 0.6, 1.6, 0.05, f2], ['sg', '外加应力引起的间距变化 Δr/r₀(负 = 压)', -0.08, 0.08, 0.005, v => (v * 100).toFixed(1) + '%'], ['Tk', '升温引起的热膨胀 Δr/r₀', 0, 0.06, 0.002, v => (v * 100).toFixed(1) + '%']],
+  lesson() { const r = 1 + P.sg + P.Tk, S = -dF6(r, P.bA), Er = S / r / 8;
+    return `<h3>⑥ 弹性模量的物理本质(1.2.3,田莳 7.2)</h3>
+<p>从原子尺度看,E 是原子间结合强度的标志。一对原子的势能(田莳式 7.14):</p>
+<div class="eq">U(r) = −A/rⁿ + B/rᵐ  (n < m,斥力对距离更敏感;离子晶体 n = 1,m = 9)
+F(r) = −dU/dr;平衡间距 r₀:F(r₀) = 0 ⇒ r₀^(m−n) = mB/(nA)</div>
+<p><b>推导 E 与曲线斜率的关系</b>:在 r₀ 附近给键一个小扰动 dr,泰勒展开 F(r₀ + dr) ≈ F(r₀) + F′(r₀)dr = F′(r₀)dr。每根键的“弹簧常数” S₀ = −dF/dr|r₀ = d²U/dr²|r₀。每根键承担面积约 r₀²,应力 σ = F/r₀²,应变 ε = dr/r₀:</p>
+<div class="eq">E = σ/ε = S₀ / r₀ = (1/r₀)·(d²U/dr²)|r₀ = n A (m − n) / r₀^(n+3)
+离子晶体 n = 1:E ∝ 1/r₀⁴;体积模量 K ∝ M(Ze)²(m−1)/r₀⁴(马德隆常数 M)</div>
+<p>图 1.5 中 tanα 就是 r₀ 处 F(r) 的斜率:结合力弱(曲线 1)斜率小 E 小;结合力强(曲线 2)E 大。共价键、离子键晶体结合力强,E 都较大;分子键结合力弱,E 较低。</p>
+<div class="chain"><div><b>压应力</b>使原子间距变小,该点斜率增大,E 增大;<b>张应力</b>使间距增大,E 降低。</div>
+<div><b>温度升高</b>由于热膨胀原子间距变大,E 降低。这些都已被实验证实。</div>
+<div>F(r) 的极值点 r_m 是原子间最大结合力(理论强度);r > r_m 后键被拉断。</div></div>
+<div class="eq">当前 r/r₀ = ${f3(r)},键刚度 S = ${f2(S)}(曲线 2 在 r₀ 处为 8),相对 E ≈ ${f2(Er)}</div>
+<h3>田莳 7.2.2:E 与其他物理量</h3>
+<div class="chain"><div><b>周期表</b>:E 是原子序数的周期函数;同一周期 Na→Mg→Al→Si 随价电子增多、原子半径减小而增大;同一族 Be→Mg→Ca→Sr→Ba 随原子半径增大而减小,E ≈ k/aᵐ(a 为原子间距)。过渡族金属 d 电子引起较大结合力,E 较高(Os、Ru、Fe、Mo、Co 等)。</div>
+<div><b>${T('德拜温度')}</b>:ΘD 与弹性波速成正比,波速 c ≈ (E/ρ)^½(细长棒),所以 E 高 ΘD 也高。</div>
+<div><b>熔点</b>:熔点反映结合力大小,300 K 下 E 与 kTM/Va(Va 为原子或分子体积)近似成正比(Frost–Ashby 图 7.4)。</div></div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, k = P.bA, r = 1 + P.sg + P.Tk, h2 = H / 2;
+    let ax = axes(g, W, h2, { x0: 0.75, x1: 2.4, y0: -1.5, y1: 0.6, L: 46, T: 18, B: 16, yl: 'U(r)' });
+    ln(g, ax.X(0.75), ax.Y(0), ax.X(2.4), ax.Y(0), C.line, 1);
+    curve(g, x => UU(x, 0.6), 0.8, 2.4, ax.X, ax.Y, C.muted, 1.5, [5, 4]); curve(g, x => UU(x, k), 0.8, 2.4, ax.X, ax.Y, C.c2, 2.6);
+    curve(g, x => k * (-1 / x), 0.8, 2.4, ax.X, ax.Y, alpha(C.c3, 0.6), 1, [2, 3]);
+    dot(g, ax.X(r), ax.Y(UU(r, k)), 5, C.accent); txt(g, '势能 U(r)', ax.X(2.3), ax.Y(UU(2.3, k)) - 12, C.c2, 12, 'right', 'middle', 700); txt(g, '吸引项 −A/r', ax.X(1.9), ax.Y(-k / 1.9) + 12, C.c3, 11, 'center');
+    txt(g, `U₀ = U(r₀)`, ax.X(1) + 6, ax.Y(UU(1, k)) + 12, C.muted, 11, 'left');
+    g.save(); g.translate(0, h2); ax = axes(g, W, h2, { x0: 0.75, x1: 2.4, y0: -1.0, y1: 1.5, L: 46, T: 10, B: 26, xl: '原子间距 r / r₀', yl: 'F(r)' });
+    ln(g, ax.X(0.75), ax.Y(0), ax.X(2.4), ax.Y(0), C.line, 1);
+    curve(g, x => FF6(x, 0.6), 0.8, 2.4, ax.X, ax.Y, C.muted, 1.5, [5, 4]); curve(g, x => FF6(x, k), 0.8, 2.4, ax.X, ax.Y, C.c2, 2.6);
+    txt(g, '斥力', ax.X(0.82), ax.Y(1.25), C.muted, 12, 'left', 'middle', 700); txt(g, '吸力', ax.X(1.5), ax.Y(-0.85), C.muted, 12, 'left', 'middle', 700);
+    const rm = 5 ** 0.125; ln(g, ax.X(rm), ax.Y(0), ax.X(rm), ax.Y(FF6(rm, k)), C.gap, 1.2, [3, 3]); txt(g, 'r_m(最大结合力)', ax.X(rm) + 4, ax.Y(FF6(rm, k)) + 12, C.gap, 11, 'left');
+    ln(g, ax.X(1), ax.Y(-0.1), ax.X(1), ax.Y(0.1), C.ink, 2); txt(g, 'r₀', ax.X(1), ax.Y(0) - 12, C.ink, 12);
+    const F0 = FF6(r, k), s = dF6(r, k); ln(g, ax.X(r - 0.12), ax.Y(F0 - s * 0.12), ax.X(r + 0.12), ax.Y(F0 + s * 0.12), C.accent, 2.4); dot(g, ax.X(r), ax.Y(F0), 5, C.accent);
+    txt(g, `斜率 dF/dr = ${f2(s)}`, ax.X(r) + 14, ax.Y(F0) + 22, C.accent, 12, 'left', 'middle', 700); g.restore(); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 1.9, x1: 3.7, y0: 0, y1: 80, xl: '最近邻离子间距 r₀ / Å', yl: 'K / GPa' });
+    curve(g, r => 1791.9 / r ** 4, 1.9, 3.7, ax.X, ax.Y, C.c2, 2.2);
+    HAL.forEach(([n, r, K]) => { dot(g, ax.X(r), ax.Y(K), 4.5, C.accent); txt(g, n, ax.X(r) + 6, ax.Y(K) - 8, C.ink, 11, 'left'); });
+    txt(g, 'K = 1792 / r₀⁴ GPa(M = 1.748,m = 9)', ax.X(2.6), ax.Y(70), C.c2, 12, 'left', 'middle', 700); }
+});
+
+/* ===================== ⑦ 影响因素 ===================== */
+const V7 = ['温度', '相变', '固溶体成分', '织构(冷轧 / 再结晶)'];
+STEPS.push({ tab: ['⑦ E 的影响因素', '温度 · 相变 · 成分 · 织构'], aT: '', aS: '田莳 7.3 的规律,曲线为定性示意', bT: '立方金属单晶的弹性各向异性(由第 ⑤ 步的 Sij 算出)', bS: '〈111〉 与 〈100〉 方向的 E 之比 = 各向异性程度',
+  ctl: [['v7', '影响因素', 0, 3, 1, v => V7[v]]],
+  lesson() { return `<h3>⑦ 弹性模量的影响因素(田莳 7.3)</h3>
+<div class="chain"><div><b>温度</b>:升温原子间距增大、结合力减小,E 降低。用${T('弹性模量温度系数')} β = −(1/E)dE/dT 表示。ΘD < T < 0.5TM 时 E = E₀(1 − βT)(线性);T ≪ ΘD 时变化很平缓(E 与 T⁴ 有关)。把 E ∝ 1/r₀ᵐ 对温度求导:(1/E)dE/dT = −m·(1/r₀)dr₀/dT,得 <b>β = m·αl</b>(田莳写作 β + αl·m = 0 的形式,β 取 dE/EdT):热膨胀系数与弹性模量温度系数之比为常数,在 −100 ~ +100 ℃ 内已被实验证实(表 7.4)。</div>
+<div><b>相变</b>(包括有序转变、磁性转变、超导转变):E 出现反常。铁加热到 910 ℃ α→γ,E 反常升高出现拐点,冷却 γ→α 时 E 反常降低;钴 480 ℃ 六方→立方升高,冷却在 400 ℃ 转回;镍的拐点与磁性转变有关;Nb–Ti 合金超导转变也有 E 的反常(图 7.6、7.7)。</div>
+<div><b>固溶体</b>:连续固溶体(Cu–Ni、Cu–Au、Ag–Cu)E 随原子浓度直线或近直线变化;含过渡族组元时是向上凸的曲线(d、f 壳层未填满)。有限固溶体:点阵畸变使 E 降低;溶质阻碍位错弯曲又削弱这一影响;溶质–溶剂结合力大于溶剂–溶剂时 E 增加,反之降低。Cu 中加 Zn、Si、As,Ag 中加 Cd、Sn、In,E 直线下降,dE/dc ∝ c·z²(z 为价数差),也 ∝ 原子半径差 ΔR,并与固相线斜率 dT/dc 成正比。</div>
+<div><b>晶体结构与织构</b>:单晶 E 随方向变化(第 ⑤ 步);多晶体可用单晶取平均算出。大冷变形形成${T('织构')}会使宏观 E 各向异性:铜冷轧织构 (110)[1̄12] 或 (112)[1̄1̄1],轧向和横向 E 最高、45° 方向最低;再结晶织构 (100)[001] 反过来轧向和横向最低。定向凝固 K3 镍基合金沿 [100] 的 E 比铸态低约 1/3。</div></div>
+<p>田莳特别指出:E 决定于原子间结合力,对组织状态不敏感,所以靠热处理改变 E 的作用很有限(与强度不同)。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, v = P.v7; this.aT = '弹性模量的影响因素:' + V7[v]; $('aTitle').textContent = this.aT;
+    if (v === 0) { const ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0.4, y1: 1.05, xl: 'T / TM', yl: 'E / E₀' });
+      [[0.35, C.c2, '低熔点金属(示意)'], [0.5, C.accent, '一般金属'], [0.25, C.c3, '高 ΘD 材料']].forEach(([b, col, n]) => { curve(g, t => 1 - b * (Math.sqrt(t * t + 0.01) - 0.1), 0, 1, ax.X, ax.Y, col, 2.2); txt(g, n, ax.X(0.98), ax.Y(1 - b * (Math.sqrt(0.97) - 0.1)) - 10, col, 12, 'right'); });
+      ln(g, ax.X(0.1), ax.Y(0.42), ax.X(0.1), ax.Y(1.04), C.muted, 1, [3, 3]); txt(g, '≈ ΘD', ax.X(0.1) + 4, ax.Y(0.45), C.muted, 11, 'left'); txt(g, '线性区 E = E₀(1 − βT)', ax.X(0.45), ax.Y(0.95), C.ink, 12, 'center', 'middle', 700); }
+    else if (v === 1) { const ax = axes(g, W, H, { x0: 0, x1: 1100, y0: 140, y1: 220, xl: '温度 / ℃', yl: 'E / GPa(示意)' });
+      const Fe = t => 212 - 0.06 * t - (t > 600 ? 0.04 * (t - 600) : 0);
+      curve(g, Fe, 0, 910, ax.X, ax.Y, C.accent, 2.4); curve(g, t => Fe(t) + 8, 910, 1100, ax.X, ax.Y, C.accent, 2.4); ln(g, ax.X(910), ax.Y(Fe(910)), ax.X(910), ax.Y(Fe(910) + 8), C.accent, 2.4);
+      arrow(g, ax.X(860), ax.Y(Fe(860)) - 16, ax.X(905), ax.Y(Fe(905)) - 16, C.accent, 1.5); txt(g, 'Fe 加热:910 ℃ α→γ,E 反常升高', ax.X(600), ax.Y(Fe(600)) - 28, C.accent, 12, 'center', 'middle', 700);
+      const Co = t => 205 - 0.05 * t; curve(g, Co, 0, 480, ax.X, ax.Y, C.c2, 2.2); curve(g, t => Co(t) + 5, 480, 1100, ax.X, ax.Y, C.c2, 2.2); curve(g, t => Co(t) + 5, 400, 480, ax.X, ax.Y, C.c2, 1.4, [4, 3]);
+      txt(g, 'Co:加热 480 ℃ 升高,冷却 400 ℃ 才转回(滞后)', ax.X(520), ax.Y(Co(520)) + 22, C.c2, 12, 'left', 'middle', 700);
+      const Ni = t => 180 - 0.03 * t - (t < 358 ? 6 * Math.sin(PI * t / 358) : 0); curve(g, Ni, 0, 1100, ax.X, ax.Y, C.c3, 2); txt(g, 'Ni:358 ℃ 居里点附近的拐点(磁性转变)', ax.X(380), ax.Y(Ni(380)) + 16, C.c3, 12, 'left'); }
+    else if (v === 2) { const hw = W / 2; g.save(); let ax = axes(g, hw, H, { x0: 0, x1: 100, y0: 0, y1: 1, xl: 'B 的原子分数 / %', yl: 'E(相对)' });
+      curve(g, c => 0.35 + 0.5 * c / 100, 0, 100, ax.X, ax.Y, C.c2, 2.2); curve(g, c => 0.35 + 0.5 * c / 100 + 0.25 * Math.sin(PI * c / 100), 0, 100, ax.X, ax.Y, C.accent, 2.2);
+      txt(g, '连续固溶体:直线(Cu–Ni、Cu–Au、Ag–Cu)', hw / 2 + 20, 14, C.c2, 11.5); txt(g, '含过渡族:向上凸', hw / 2 + 20, 32, C.accent, 11.5); g.restore();
+      g.save(); g.translate(hw, 0); ax = axes(g, hw, H, { x0: 0, x1: 10, y0: 60, y1: 130, xl: '溶质原子浓度 c / %', yl: 'E / GPa(示意)' });
+      [['Zn(z=1)', 1, C.c3], ['Ga(z=2)', 4, C.c2], ['Si / Ge(z=3)', 9, C.accent], ['As(z=4)', 16, C.gap]].forEach(([n, z2, col]) => { curve(g, c => 125 - 0.35 * z2 * c, 0, 10, ax.X, ax.Y, col, 2); txt(g, n, ax.X(10) - 4, ax.Y(125 - 3.5 * z2) - 9, col, 11.5, 'right'); });
+      txt(g, 'Cu 基:dE/dc ∝ c·z²', hw / 2, 14, C.ink, 12, 'center', 'middle', 700); g.restore(); }
+    else { const cx = W * 0.5, cy = H * 0.54, R = Math.min(W, H) * 0.38;
+      const e1 = a => 1 + 0.15 * Math.cos(4 * a), e2 = a => 1 - 0.12 * Math.cos(4 * a);
+      [0.8, 1, 1.2].forEach(f => { g.strokeStyle = C.grid; g.beginPath(); g.arc(cx, cy, R * f / 1.2, 0, TAU); g.stroke(); });
+      const pp = fn => Array.from({ length: 361 }, (_, i) => { const a = i * PI / 180; return [cx + Math.cos(a) * R * fn(a) / 1.2, cy - Math.sin(a) * R * fn(a) / 1.2]; });
+      poly(g, pp(e1), C.accent, 2.4); poly(g, pp(e2), C.c2, 2.4);
+      ln(g, cx - R, cy, cx + R, cy, C.muted, 1, [4, 3]); txt(g, '轧向', cx + R + 6, cy, C.muted, 12, 'left'); ln(g, cx, cy - R, cx, cy + R, C.muted, 1, [4, 3]); txt(g, '横向', cx, cy - R - 8, C.muted, 12);
+      txt(g, '冷轧织构:轧向、横向最高,45° 最低', 14, 18, C.accent, 12.5, 'left', 'middle', 700); txt(g, '再结晶退火织构 (100)[001]:轧向、横向最低', 14, 38, C.c2, 12.5, 'left', 'middle', 700); } },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, n = MATS.length, bw = (W - 40) / n;
+    const ax = axes(g, W, H, { x0: 0, x1: n, y0: 0, y1: 400, xl: '', yl: 'E / GPa' });
+    MATS.forEach((m, i) => { const e100 = EG(i, [0, 0, 1])[0], e111 = EG(i, [1, 1, 1].map(v => v / Math.sqrt(3)))[0], x = ax.X(i + 0.5);
+      g.fillStyle = alpha(C.c2, 0.7); g.fillRect(x - 16, ax.Y(e100), 14, ax.Y(0) - ax.Y(e100)); g.fillStyle = alpha(C.accent, 0.8); g.fillRect(x + 2, ax.Y(e111), 14, ax.Y(0) - ax.Y(e111));
+      txt(g, m[0], x, ax.Y(0) + 14, C.ink, 12, 'center', 'middle', 700); txt(g, '×' + f2(e111 / e100), x, ax.Y(Math.max(e100, e111)) - 10, C.ink, 11); });
+    txt(g, '■ 〈100〉', W - 120, 18, C.c2, 12, 'left', 'middle', 700); txt(g, '■ 〈111〉', W - 60, 18, C.accent, 12, 'left', 'middle', 700); }
+});
+
+/* ===================== ⑧ ΔE 效应 ===================== */
+const DOM = Array.from({ length: 24 }, (_, i) => [0, PI / 2, PI, -PI / 2][(i + Math.floor(i / 6)) % 4]);
+STEPS.push({ tab: ['⑧ ΔE 效应', '铁磁性反常 · 恒弹性'], aT: '铁磁材料的应力–应变关系与 E–T 曲线(示意)', aS: '左:OA = 磁化饱和(正常),OBC = 未磁化;右:Ni 型 E–T 曲线', bT: '磁畴在拉应力下转动 → 附加的磁致伸缩伸长', bS: '拉应力周期变化;磁化越接近饱和,磁畴越不能转',
+  ctl: [['H7', '磁化程度 M/Ms(1 = 饱和)', 0, 1, 0.05, f2]],
+  lesson() { const H = P.H7, Ef = 1 / (1 + 0.4 * (1 - H)); return `<h3>⑧ 弹性的铁磁性反常(ΔE 效应,田莳 7.4)</h3>
+<p>未磁化的铁磁材料在居里温度以下的弹性模量比磁化饱和时低,叫${T('ΔE 效应')}。原因:未磁化时自发磁化的各磁畴取向是封闭的;受力弹性变形时会引起磁畴磁矩转动,产生${T('磁致伸缩')}(力致伸缩)。对正磁致伸缩材料,拉伸时磁矩转向拉伸方向,在拉伸方向上产生附加伸长。总伸长 = 拉应力引起的 ΔL₀ + 磁致伸缩 ΔLm:</p>
+<div class="eq">E_f = σ / [(ΔL₀ + ΔLm)/L] < E₀ = σ / (ΔL₀/L)
+ΔE = E₀ − E_f</div>
+<p>磁化饱和后磁畴已全部沿外场排列、无法再转动,ΔLm = 0,E 就是“正常”值(图 7.13 的 OA 直线)。当前模型:E_f/E₀ ≈ ${f2(Ef)}。</p>
+<div class="chain"><div><b>温度</b>:升温 E₀ 下降,同时自发磁化减弱、磁致伸缩减小,ΔE 减小;居里温度以上 ΔE = 0(图 7.14:镍在 46 kA/m 已饱和,E 按正常规律变化)。</div>
+<div><b>${T('恒弹性合金')}</b>:若升温时 E₀ 的降低与 ΔE 的减小在数值上大体相同,E_f 近似为常数,弹性温度系数接近零,如艾林瓦合金(Elinvar),用于精密仪表游丝等。</div></div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, hw = W / 2, Hm = P.H7;
+    let ax = axes(g, hw, H, { x0: 0, x1: 0.7, y0: 0, y1: 1, xl: '应变 ε', yl: '应力 σ' });
+    const eps = s => s + 0.12 * (1 - Hm) * Math.tanh(s / 0.3);
+    g.strokeStyle = C.c2; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ax.X(0), ax.Y(0)); g.lineTo(ax.X(0.7), ax.Y(0.7)); g.stroke(); txt(g, 'A(饱和,E₀)', ax.X(0.62), ax.Y(0.7) - 10, C.c2, 12, 'right', 'middle', 700);
+    g.strokeStyle = C.accent; g.lineWidth = 2.4; g.beginPath(); for (let i = 0; i <= 100; i++) { const s = i / 100; i ? g.lineTo(ax.X(eps(s)), ax.Y(s)) : g.moveTo(ax.X(0), ax.Y(0)); } g.stroke();
+    txt(g, `C(M/Ms = ${f2(Hm)})`, ax.X(Math.min(0.69, eps(0.62))), ax.Y(0.55), C.accent, 12, 'right', 'middle', 700); txt(g, 'O', ax.X(0) - 8, ax.Y(0) + 8, C.ink, 12);
+    g.save(); g.translate(hw, 0); ax = axes(g, hw, H, { x0: 0, x1: 500, y0: 0.6, y1: 1.05, xl: '温度 / ℃', yl: 'E / E₀(0)' });
+    const E0 = t => 1 - 0.0004 * t, dE = (t, h) => t < 358 ? 0.15 * (1 - h) * (1 - (t / 358) ** 2) : 0;
+    [[1, C.c2, '饱和磁化'], [0.5, C.c3, '部分磁化'], [0, C.accent, 'H = 0']].forEach(([h, col, n]) => { curve(g, t => E0(t) - dE(t, h), 0, 500, ax.X, ax.Y, col, h === 1 ? 2.4 : 2); txt(g, n, ax.X(10), ax.Y(E0(10) - dE(10, h)) - 9, col, 11, 'left', 'middle', 700); });
+    curve(g, t => E0(t) - dE(t, Hm), 0, 500, ax.X, ax.Y, C.ink, 1.2, [4, 3]);
+    curve(g, t => t < 358 ? 0.86 : 0.86 - 0.0004 * (t - 358), 0, 500, ax.X, ax.Y, C.gap, 1.6, [6, 3]); txt(g, '恒弹性(E₀ 降与 ΔE 降抵消)', ax.X(200), ax.Y(0.86) + 12, C.gap, 11);
+    ln(g, ax.X(358), ax.Y(0.6), ax.X(358), ax.Y(1.05), C.muted, 1, [3, 3]); txt(g, '居里点', ax.X(358) + 4, ax.Y(0.63), C.muted, 11, 'left'); g.restore(); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, s = 0.5 * (1 - Math.cos(P.t * 1.6)), Hm = P.H7, cw = Math.min((W - 160) / 6, (H - 50) / 4), x0 = 70, y0 = (H - cw * 4) / 2 + 6;
+    const stretch = 1 + 0.06 * s * (1 + 0.8 * (1 - Hm));
+    arrow(g, x0 - 8, y0 + cw * 2, x0 - 50, y0 + cw * 2, C.accent, 2 + 2 * s); arrow(g, x0 + cw * 6 * stretch + 8, y0 + cw * 2, x0 + cw * 6 * stretch + 50, y0 + cw * 2, C.accent, 2 + 2 * s);
+    DOM.forEach((a0, i) => { const r = Math.floor(i / 6), c = i % 6, x = x0 + (c + 0.5) * cw * stretch, y = y0 + (r + 0.5) * cw;
+      const tgt = Math.cos(a0) >= 0 ? 0 : PI; const base = a0 + (tgt - a0) * Hm; const ang = base + (tgt - base) * s * 0.7 * (1 - Hm);
+      g.strokeStyle = C.line; g.strokeRect(x - cw * stretch / 2, y - cw / 2, cw * stretch, cw);
+      arrow(g, x - Math.cos(ang) * cw * 0.32, y + Math.sin(ang) * cw * 0.32, x + Math.cos(ang) * cw * 0.32, y - Math.sin(ang) * cw * 0.32, C.c2, 2); });
+    txt(g, `拉应力 σ = ${f2(s)}(相对)   总伸长 = 弹性 ΔL₀ + 磁致伸缩 ΔLm`, W / 2, H - 8, C.ink, 12, 'center', 'bottom', 700); }
+});
+
+/* ===================== ⑨ 多相材料 ===================== */
+STEPS.push({ tab: ['⑨ 多相材料的 E', '上下限 · 气孔'], aT: '两相材料的弹性模量:上限(等应变)与下限(等应力)', aS: '红点 = 当前体积分数 V₂ 下的上、下限;实际值落在两者之间', bT: '气孔率对弹性模量的影响', bS: '实线 = 式 (1.20);虚线 = E₀(1 − bP)',
+  ctl: [['V2', '第二相体积分数 V₂', 0, 1, 0.01, f2], ['E1', '第一相 E₁ / GPa', 10, 500, 2, v => v], ['E2', '第二相 E₂ / GPa', 10, 500, 2, v => v], ['Po', '气孔率 P', 0, 0.6, 0.01, v => (v * 100).toFixed(0) + '%'], ['bb', '气孔形状常数 b', 1, 5, 0.1, f1]],
+  btn: [['习题 4:95% Al₂O₃ + 5% 玻璃', () => { Object.assign(P, { E1: 380, E2: 84, V2: 0.05, Po: 0.05 }); syncCtl(); refreshLesson(); }]],
+  lesson() { const V2 = P.V2, V1 = 1 - V2, EU = P.E1 * V1 + P.E2 * V2, EL = 1 / (V1 / P.E1 + V2 / P.E2), fP = 1 - 1.9 * P.Po + 0.9 * P.Po ** 2;
+    return `<h3>⑨ 多相材料的弹性模量(1.2.4,田莳 7.5)</h3>
+<p>多相材料的 E 可看成各相 E 的加权平均,总介于高 E 成分与低 E 成分之间。最简单的两种加权:</p>
+<div class="chain"><div><b>均匀应变(Voigt,层片平行于拉力)</b>:两相泊松比相同、应变相同 ε。力平衡:σ·A = σ₁A₁ + σ₂A₂,两边除以 A·ε,面积分数 = 体积分数:
+<div class="eq">E_U = E₁V₁ + E₂V₂  (1.18)  ${T('上限模量')}</div></div>
+<div><b>均匀应力(Reuss,层片垂直于拉力)</b>:两相应力相同 σ,总伸长是两段之和:ε = V₁σ/E₁ + V₂σ/E₂,所以
+<div class="eq">1/E_L = V₁/E₁ + V₂/E₂  (1.19)  ${T('下限模量')}</div></div></div>
+<p>由柯西不等式(或加权算术–调和平均不等式)可证 E_U ≥ E_L,等号只在 E₁ = E₂ 时成立。式 (1.18) 估算金属陶瓷、玻璃纤维增强塑料、玻璃基体含晶体的半透明材料效果较好。田莳补充:Hashin–Shtrikman 用有效体积模量和切变模量给出更严格的界;实验表明等应力、等应变假设都不完全合理,混合定律不能准确计算复相陶瓷(图 7.17)。Al₂O₃ 中加 ZrO₂ 和 SiC 晶须,可在一定范围内调两相比例得到所需 E。</p>
+<div class="eq">当前:E_U = ${f1(EU)} GPa,E_L = ${f1(EL)} GPa</div>
+<h3>气孔</h3>
+<p>气孔 E = 0,不能用 (1.18)(1.19)(下限会变成 0)。连续基体内的密闭气孔用经验公式</p>
+<div class="eq">E = E₀(1 − 1.9P + 0.9P²)  (1.20)  P ≤ 50% 仍可用
+考虑气孔形状:E = E₀(1 − bP)(b 表征气孔特征,含形状;田莳 Dean–Lopez 式)</div>
+<p>气孔变成连续相时影响比式 (1.20) 还大。图 1.6:氧化铝直到气孔率接近 50% 实验与式 (1.20) 仍符合得很好。当前 P = ${(P.Po * 100).toFixed(0)}%:E/E₀ = ${f3(fP)}。</p>
+<h3>习题 4</h3>
+<div class="eq">E_U = 0.95×380 + 0.05×84 = 365.2 GPa
+E_L = 1/(0.95/380 + 0.05/84) = 323.1 GPa
+含 5% 气孔:×(1 − 1.9×0.05 + 0.9×0.05²) = ×0.9073 → 上限 331.3,下限 293.1 GPa</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: Math.max(P.E1, P.E2) * 1.08, xl: '第二相体积分数 V₂', yl: 'E / GPa' });
+    const U = v => P.E1 * (1 - v) + P.E2 * v, Lo = v => 1 / ((1 - v) / P.E1 + v / P.E2);
+    g.fillStyle = alpha(C.c2, 0.12); g.beginPath(); for (let i = 0; i <= 100; i++) g.lineTo(ax.X(i / 100), ax.Y(U(i / 100))); for (let i = 100; i >= 0; i--) g.lineTo(ax.X(i / 100), ax.Y(Lo(i / 100))); g.fill();
+    curve(g, U, 0, 1, ax.X, ax.Y, C.accent, 2.4); curve(g, Lo, 0, 1, ax.X, ax.Y, C.c2, 2.4);
+    txt(g, '上限 E_U(等应变)', ax.X(0.5) + 6, ax.Y(U(0.5)) - 12, C.accent, 12, 'left', 'middle', 700); txt(g, '下限 E_L(等应力)', ax.X(0.5) - 6, ax.Y(Lo(0.5)) + 14, C.c2, 12, 'right', 'middle', 700);
+    const v = P.V2; dot(g, ax.X(v), ax.Y(U(v)), 5, C.accent); dot(g, ax.X(v), ax.Y(Lo(v)), 5, C.c2); ln(g, ax.X(v), ax.Y(0), ax.X(v), ax.Y(U(v)), C.muted, 1, [3, 3]);
+    const sx = W - 150, sy = 26; txt(g, '层片模型(田莳图 7.16)', sx + 60, sy - 10, C.muted, 11);
+    for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? alpha(C.c2, 0.5) : alpha(C.accent, 0.5); g.fillRect(sx + 10, sy + i * 8, 100, 8); }
+    arrow(g, sx + 112, sy + 24, sx + 134, sy + 24, C.ink, 1.5); txt(g, '∥ Voigt', sx + 112, sy + 60, C.ink, 11, 'left'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 0.6, y0: 0, y1: 1, xl: '气孔率 P', yl: 'E / E₀' });
+    curve(g, p => 1 - 1.9 * p + 0.9 * p * p, 0, 0.6, ax.X, ax.Y, C.accent, 2.4); curve(g, p => Math.max(0, 1 - P.bb * p), 0, 0.6, ax.X, ax.Y, C.c2, 2, [6, 4]);
+    ln(g, ax.X(0.5), ax.Y(0), ax.X(0.5), ax.Y(1), C.muted, 1, [3, 3]); txt(g, '式 (1.20) 适用上限 ~50%', ax.X(0.5) - 4, ax.Y(0.92), C.muted, 11, 'right');
+    const p = P.Po; dot(g, ax.X(p), ax.Y(1 - 1.9 * p + 0.9 * p * p), 5, C.accent); txt(g, `1 − 1.9P + 0.9P² = ${f3(1 - 1.9 * p + 0.9 * p * p)}`, ax.X(p) + 8, ax.Y(1 - 1.9 * p + 0.9 * p * p) - 12, C.accent, 12, 'left', 'middle', 700);
+    txt(g, `1 − bP(b = ${f1(P.bb)})`, ax.X(0.08), ax.Y(Math.max(0.05, 1 - P.bb * 0.08)) + 14, C.c2, 12, 'left', 'middle', 700); }
+});
+
+/* ===================== ⑩ 滑移与施密特定律 ===================== */
+function schmid() { const ph = P.ph * PI / 180, ps = P.ps * PI / 180, cl = Math.sin(ph) * Math.cos(ps), A = PI * 1.5e-3 ** 2, s = P.FF / A / 1e6; return { ph, ps, cl, lam: Math.acos(clamp(cl, -1, 1)), m: Math.cos(ph) * cl, s, tau: s * Math.cos(ph) * cl, sn: s * Math.cos(ph) ** 2 }; }
+STEPS.push({ tab: ['⑩ 滑移 · 分剪应力', 'τ = σ cosφ cosλ'], aT: '圆柱形单晶(直径 3 mm)特定滑移面上的剪应力(图 1.10 / 图 1.27)', aS: '红 = 外力 F;紫 = 滑移面法线 N;蓝 = 滑移方向;斜椭圆 = 滑移面', bT: '施密特因子 cosφ·cosλ 与是否滑移', bS: '曲线:滑移方向与 N、F 共面(ψ = 0)时 cosφ cosλ = ½ sin2φ',
+  ctl: [['ph', 'φ:F 与滑移面法线 N 的夹角 / °', 0, 75, 1, v => v + '°'], ['ps', 'ψ:滑移方向偏离“最陡方向”的角 / °', 0, 90, 1, v => v + '°'], ['FF', '拉力 F / N', 100, 6000, 10, v => v + ' N'], ['tc', '临界剪应力 τc / MPa', 10, 300, 5, v => v + ' MPa']],
+  btn: [['习题 6:φ = 60°,λ = 53°', () => { Object.assign(P, { ph: 60, ps: 46, FF: 3054, tc: 130 }); syncCtl(); refreshLesson(); }]],
+  lesson() { const r = schmid(); return `<h3>⑩ 晶格滑移(1.3.1)</h3>
+<p>晶体塑性形变有${T('滑移')}和${T('孪晶')}两种基本方式,最常见的是滑移。滑移总发生在一定的晶面和晶向上:指数小、原子密度大,也就是${T('柏氏矢量')} b 较小,只要滑动较小的距离就能复原。滑移面 + 滑移方向 = ${T('滑移系统')},滑移在剪应力作用下在一定的滑移系统上进行。</p>
+<h3>分剪应力的推导</h3>
+<p>截面积 A 的圆柱受拉力 F。滑移面法线 N 与 F 夹角 φ,所以滑移面面积是 A/cosφ;F 在滑移方向上的分量是 F cosλ(λ 为 F 与滑移方向的夹角):</p>
+<div class="eq">滑移面上 F 方向的应力 σ′ = F/(A/cosφ) = (F/A)cosφ
+滑移方向的剪应力 τ = (F/A)·cosφ·cosλ  (1.22)
+滑移面上的法向应力 σn = (F/A)cos²φ</div>
+<p>滑移方向在滑移面内,N ⊥ 滑移方向。设它偏离面内“最陡方向”角 ψ,则 cosλ = sinφ cosψ(本页滑块用 ψ 保证几何可能)。ψ = 0 时 λ + φ = 90°,λ 最小:cosφ cosλ = sinφ cosφ = ½ sin2φ ≤ 0.5,φ = 45° 取最大。所以<b>与 N、F 共面的滑移方向上剪应力最大</b>,其他方向较小。</p>
+<p>只有 τ ≥ τc(${T('临界剪应力')})时才滑移。滑移系统越多,总有某个系统的${T('施密特因子')}较大,滑移机会越多:金属滑移系统很多(如体心立方金属有 48 个),金属键又无方向性;无机材料滑移系统非常少,共价键、离子键方向性强,破坏它们比破坏金属键难得多。所以室温下只有少数最简单的 NaCl 型离子晶体(AgCl、KCl、MgO、KBr、LiF)有延展性,刚玉型 Al₂O₃ 结构复杂,室温不能滑移。多晶陶瓷中个别晶粒即使达到 τc 也会受周围晶粒制约,滑移被阻而终止,更难产生滑移。</p>
+<div class="eq">当前:σ = F/A = ${f1(r.s)} MPa,λ = ${f1(r.lam * 180 / PI)}°,cosφ cosλ = ${f3(r.m)}
+τ = ${f1(r.tau)} MPa ${r.tau >= P.tc ? '≥' : '<'} τc = ${P.tc} MPa → ${r.tau >= P.tc ? '<b>发生滑移</b>' : '不滑移'};σn = ${f1(r.sn)} MPa</div>
+<h3>习题 6</h3>
+<div class="eq">A = π(1.5 mm)² = 7.07 mm²,cos60° × cos53° = 0.5 × 0.602 = 0.301
+F = τc·A/(cosφ cosλ) = 130 × 7.07 / 0.301 ≈ 3.05×10³ N
+滑移面上法向应力 σn = (F/A)cos²60° ≈ 432 × 0.25 ≈ 108 MPa</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, r = schmid(), s = Math.min(W * 0.12, H / 10.5), cx = W * 0.36, cy = H * 0.5;
+    const pr = (x, y, z) => [cx + s * x, cy - s * (y + 0.3 * z)], h = 4;
+    g.strokeStyle = C.ink; g.lineWidth = 1.6; [[-1], [1]].forEach(([x]) => { ln(g, ...pr(x, -h, 0), ...pr(x, h, 0), C.ink, 1.6); });
+    const ell = (y0, col, dash) => { const pts = []; for (let i = 0; i <= 72; i++) { const t = i / 72 * TAU; pts.push(pr(Math.cos(t), y0, Math.sin(t))); } poly(g, pts, col, 1.4, true, null, dash); }; ell(h, C.ink); ell(-h, C.muted, [4, 3]);
+    const tp = Math.tan(r.ph), pts = []; for (let i = 0; i <= 72; i++) { const t = i / 72 * TAU; pts.push(pr(Math.cos(t), -tp * Math.cos(t), Math.sin(t))); } poly(g, pts, C.c2, 2, true, alpha(C.c2, 0.15));
+    arrow(g, ...pr(0, h, 0), ...pr(0, h + 1.6, 0), C.accent, 2.6); arrow(g, ...pr(0, -h, 0), ...pr(0, -h - 1.6, 0), C.accent, 2.6); txt(g, 'F', ...pr(0.35, h + 1.4, 0), C.accent, 14, 'left', 'middle', 700);
+    const N = [Math.sin(r.ph), Math.cos(r.ph), 0], e1 = [-Math.cos(r.ph), Math.sin(r.ph), 0], d = [e1[0] * Math.cos(r.ps), e1[1] * Math.cos(r.ps), Math.sin(r.ps)];
+    arrow(g, ...pr(0, 0, 0), ...pr(N[0] * 2.4, N[1] * 2.4, 0), C.c3, 2.4); txt(g, 'N', ...pr(N[0] * 2.7, N[1] * 2.7, 0), C.c3, 14, 'center', 'middle', 700);
+    arrow(g, ...pr(0, 0, 0), ...pr(d[0] * 2.2, d[1] * 2.2, d[2] * 2.2), C.c2, 2.6); txt(g, '滑移方向', ...pr(d[0] * 2.6 - 0.2, d[1] * 2.6, d[2] * 2.6), C.c2, 12, 'right', 'middle', 700);
+    ln(g, ...pr(0, 0, 0), ...pr(0, 2.6, 0), C.accent, 1, [4, 3]);
+    txt(g, `φ = ${P.ph}°  λ = ${f1(r.lam * 180 / PI)}°`, ...pr(1.5, 2.6, 0), C.ink, 13, 'left', 'middle', 700);
+    const ok = r.tau >= P.tc, x0 = W * 0.62; txt(g, `σ = F/A = ${f1(r.s)} MPa`, x0, H * 0.3, C.ink, 13, 'left', 'middle', 600); txt(g, `τ = σ cosφ cosλ = ${f1(r.tau)} MPa`, x0, H * 0.4, C.c2, 14, 'left', 'middle', 700);
+    txt(g, `τc = ${P.tc} MPa`, x0, H * 0.5, C.muted, 13, 'left', 'middle', 600); pill(g, ok ? 'τ ≥ τc:滑移!' : 'τ < τc:不滑移', x0, H * 0.62, ok ? C.gap : C.muted, 'left', 14); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, r = schmid(), ax = axes(g, W, H, { x0: 0, x1: 90, y0: 0, y1: 0.55, xl: 'φ / °', yl: 'cosφ·cosλ' });
+    curve(g, p => 0.5 * Math.sin(2 * p * PI / 180), 0, 90, ax.X, ax.Y, C.c2, 2.4);
+    if (P.ps > 0) curve(g, p => Math.sin(p * PI / 180) * Math.cos(p * PI / 180) * Math.cos(P.ps * PI / 180), 0, 90, ax.X, ax.Y, C.c3, 1.6, [5, 4]);
+    ln(g, ax.X(0), ax.Y(0.5), ax.X(90), ax.Y(0.5), C.muted, 1, [3, 3]); txt(g, '最大 0.5(φ = λ = 45°)', ax.X(45), ax.Y(0.5) - 10, C.muted, 11);
+    const need = P.tc / r.s; if (need < 0.55) { ln(g, ax.X(0), ax.Y(need), ax.X(90), ax.Y(need), C.gap, 1.4, [6, 3]); txt(g, '滑移所需 τc/σ', ax.X(88), ax.Y(need) - 9, C.gap, 11, 'right'); }
+    dot(g, ax.X(P.ph), ax.Y(r.m), 6, C.accent); }
+});
+
+/* ===================== ⑪ NaCl 型晶体的滑移 ===================== */
+function ionSet(mode) { const pts = []; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const q = (i + j) % 2 === 0 ? 1 : -1; let u, w; if (mode === 0) { u = (i - j) / Math.SQRT2; w = (i + j - 0.5) / Math.SQRT2; } else { u = j; w = i - 0.5; } pts.push([u, w, q]); } return pts; }
+const IONS = [ionSet(0), ionSet(1)], BV = [Math.SQRT2, 2];
+const ECACHE = [0, 1].map(mode => { const pts = IONS[mode], b = BV[mode], low = pts.filter(p => p[1] < 0 && p[1] > -3.2 && Math.abs(p[0]) < 10), up = pts.filter(p => p[1] > 0 && p[1] < 3.2 && p[0] >= -1e-9 && p[0] < b - 1e-9);
+  return Array.from({ length: 61 }, (_, k) => { const t = k / 60; let e = 0; up.forEach(p => low.forEach(q => { e += p[2] * q[2] / Math.hypot(p[0] + t * b - q[0], p[1] - q[1]); })); return e; }); });
+STEPS.push({ tab: ['⑪ NaCl 型的滑移', '{110}〈1̄10〉 vs {100}'], aT: '', aS: '大球 = 阴离子(Cl⁻),小球 = 阳离子(Na⁺);上半块沿滑移面整体滑动;红线 = 跨滑移面贴近的同号离子', bT: '跨滑移面的静电(库仑)能随滑移量的变化', bS: '只计静电项(相对值);横轴是滑过的柏氏矢量份数',
+  ctl: [['sm', '滑移系统', 0, 1, 1, v => v ? '{100} 面上滑移(图 1.9b)' : '(110) 面沿 〈1̄10〉 滑移(图 1.9a)'], ['dsp', '滑移量 / b', 0, 1, 0.01, f2]],
+  btn: [['自动滑动 开 / 关', () => { P.run11 = 1 - P.run11; }]],
+  lesson() { return `<h3>⑪ NaCl 型离子晶体为什么沿 {110}〈1̄10〉 滑移(图 1.9)</h3>
+<p>NaCl 型结构离子晶体的滑移系统通常是 {110} 面族和 〈1̄10〉 晶向。书上给了两条理由,本页都能看到:</p>
+<div class="chain"><div><b>几何因素</b>:在 (110) 面沿 〈1̄10〉 滑移,同号离子间的柏氏矢量较小:b = a/√2(本图的两个最近邻距离 × √2 = ${f2(BV[0])});而沿 {100} 面滑过一个周期要 b = a(2 个最近邻距离)。位错形成能 ∝ b²(第 ⑬ 步),b 小更容易。</div>
+<div><b>静电因素</b>:沿 (110)〈1̄10〉 滑移,每一行离子都是同号的,上、下两层交错着走,过程中始终是异号离子相对,<b>不会遇到同号离子的巨大斥力</b>;而在 {100} 面上滑移,走到半个周期时上面的离子正好压在同号离子上方,静电能陡增(右图的大峰)。</div></div>
+<p>拖“滑移量”看红线:{100} 滑移到 0.5 b 处同号离子正对。右图是对图中离子求 Σ qᵢqⱼ/rᵢⱼ 得到的跨面库仑能(取上半块一个周期内的离子与下半块的作用),只用于比较两种滑移的相对难易。拉伸或压缩都会在滑移面上产生剪应力;滑移面取向不同,剪应力也不同——这就是第 ⑩ 步的内容。</p>`; },
+  tick(dt) { if (P.run11) { P.dsp += dt * 0.15; if (P.dsp > 1) P.dsp = 0; } },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, mode = P.sm, b = BV[mode], t = P.dsp, sc = Math.min(W / 13, H / 7.5), cx = W / 2, cy = H / 2 + sc * 0.1;
+    this.aT = mode ? '{100} 面上滑移:半个周期时同号离子正对' : '(110) 面沿 〈1̄10〉 滑移:始终异号相对'; $('aTitle').textContent = this.aT;
+    const S = (u, w) => [cx + u * sc, cy - w * sc], pts = IONS[mode].map(p => p[1] > 0 ? [p[0] + t * b, p[1], p[2]] : p).filter(p => Math.abs(p[0]) < W / 2 / sc + 1 && Math.abs(p[1]) < H / 2 / sc);
+    g.fillStyle = alpha(C.c2, 0.06); g.fillRect(0, 0, W, cy); ln(g, 0, cy, W, cy, C.gap, 1.6, [8, 4]); txt(g, '滑移面', 8, cy - 10, C.gap, 12, 'left', 'middle', 700);
+    pts.forEach(p => { if (p[1] > 0 && p[1] < 1) pts.forEach(q => { if (q[1] < 0 && q[1] > -1 && q[2] === p[2] && Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.25) ln(g, ...S(p[0], p[1]), ...S(q[0], q[1]), C.gap, 3); }); });
+    pts.forEach(p => { const [x, y] = S(p[0], p[1]); if (p[2] < 0) { dot(g, x, y, sc * 0.36, alpha(C.c2, 0.85)); } else { dot(g, x, y, sc * 0.2, alpha(C.accent, 0.95)); } });
+    arrow(g, W - 120, 22, W - 40, 22, C.ink, 2); txt(g, `滑移 ${f2(t)} b`, W - 80, 40, C.ink, 12); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, all = ECACHE[0].concat(ECACHE[1]).map((v, i) => v - ECACHE[i < 61 ? 0 : 1][0]), mn = Math.min(...all), mx = Math.max(...all);
+    const ax = axes(g, W, H, { x0: 0, x1: 1, y0: mn - 0.1 * (mx - mn), y1: mx + 0.1 * (mx - mn), xl: '滑移量 / b', yl: 'ΔE(库仑,相对)' });
+    [[0, C.c2, '(110)〈1̄10〉'], [1, C.accent, '{100}']].forEach(([m, col, n]) => { const E = ECACHE[m]; curve(g, x => E[Math.round(x * 60)] - E[0], 0, 1, ax.X, ax.Y, col, m === P.sm ? 3 : 1.6, [], 60); txt(g, n, ax.X(0.5) + 10, ax.Y(E[30] - E[0]) + (m ? -12 : 14), col, 12, 'left', 'middle', 700); });
+    const E = ECACHE[P.sm], k = Math.round(P.dsp * 60); dot(g, ax.X(k / 60), ax.Y(E[k] - E[0]), 6, C.gap); }
+});
+
+/* ===================== ⑫ 位错运动理论 ===================== */
+const KB = 8.617e-5;
+function Htau() { const H0 = P.mt ? 1.0 : 0.15, s = clamp(P.tau, 0, 1); return H0 * (Math.sqrt(1 - s * s) - s * Math.acos(s)); }
+STEPS.push({ tab: ['⑫ 位错运动', 'v = v₀exp[−H(τ)/kT]'], aT: '刃型位错在剪应力作用下沿滑移面运动(位移场取弹性理论解)', aS: '⊥ = 位错线位置;位错扫过后上半块相对下半块滑移一个 b', bT: '原子迁移的势垒(图 1.11)与位错运动速度', bS: '灰虚线:完整晶体势垒 H;蓝:有位错时 H′;红:受剪应力后倾斜,势垒降为 H(τ)',
+  ctl: [['mt', '材料', 0, 1, 1, v => v ? '无机材料(H′ ≈ 1 eV)' : '金属(H′ ≈ 0.15 eV)'], ['tau', '剪应力 τ(相对 τ_max)', 0, 0.99, 0.01, f2], ['TK', '温度 T / K', 300, 2000, 10, v => v + ' K']],
+  lesson() { const H = Htau(), kT = KB * P.TK, lg = -H / kT / Math.LN10;
+    return `<h3>⑫ 塑性形变的位错运动理论(1.3.2)</h3>
+<p>实际晶体中有大量${T('位错')}。使位错运动所需的力比使晶体两部分整体相互滑移所需的力小得多,所以即使分剪应力小于理想晶体的临界剪应力,位错沿滑移面的运动也会导致滑移——实际晶体的滑移绝大多数是位错运动的结果。</p>
+<div class="chain"><div><b>图 1.11(b)</b>:原子排列有缺陷的地方势能较高。无缺陷时原子从一个结点迁到邻近结点要越过势垒 H;有位错时位错处出现“势能空位”,邻近原子迁移到空位只需越过较小的势垒 H′。</div>
+<div><b>图 1.11(c)</b>:滑移面上加分剪应力 τ,势能曲线变得不对称,向右迁移的势垒降为 H(τ) < H′——剪应力提供了克服势垒的能量。H(τ) 叫${T('位错运动激活能')}:τ 大 H(τ) 小,τ = 0 时 H(τ) = H′。</div></div>
+<p>按统计热力学,单位时间越过势垒的次数正比于玻尔兹曼因子:</p>
+<div class="eq">v = v₀ exp[−H(τ)/kT]  (1.23)   v₀ 与原子热振动固有频率有关
+本页模型:U(x) = (H′/2)(1 − cos2πx) − f·x,求导找极大极小,
+得 H(τ) = H′[√(1 − s²) − s·arccos s],s = τ/τ_max</div>
+<div class="eq">当前:H(τ) = ${f3(H)} eV,kT = ${f3(kT)} eV,v/v₀ = 10^(${f1(lg)})</div>
+<p><b>关键数量级</b>:金属 H′ ≈ 0.1–0.2 eV;离子键、共价键方向性强,无机材料 H′ 约 1 eV 数量级。室温 kT = 1.38×10⁻²³ × 300 = 4.14×10⁻²¹ J = 0.026 eV,远小于无机材料的 H′,所以室温下无机材料中位错运动十分困难。把“材料”切到无机材料、T = 300 K,v/v₀ 约 10⁻¹⁷——位错几乎不动;升到 1500 K 以上才明显动起来:这就是 Al₂O₃ 单晶 1260 ℃ 以下基本纯弹性、更高温度塑性逐渐显著的原因(图 1.12a)。</p>
+<p>此外,位错只能在滑移面上运动,只有滑移面上的分剪应力能使 H(τ) 降低;无机材料滑移系统少,分剪应力往往很小;多晶陶瓷中位错遇到晶界塞积,形不成宏观滑移。</p>`; },
+  tick(dt) { const H = Htau(), lg = -H / (KB * P.TK) / Math.LN10; const sp = lg < -12 ? 0 : 2.2 * (1 + lg / 12); this.xc = (this.xc || -6) + sp * dt; if (this.xc > 8) this.xc = -8; this.slipped = this.xc; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, sc = Math.min(W / 22, H / 10), cx = W / 2, cy = H / 2, xc = this.xc || -6, nu = 0.3, b = 1;
+    const S = (x, y) => [cx + x * sc, cy - y * sc];
+    for (let j = -3; j <= 4; j++) for (let i = -11; i <= 11; i++) { const x0 = i + (j > 0 ? 0 : 0.5) * 0, y0 = j - 0.5; const dx = x0 - xc, dy = y0, r2 = dx * dx + dy * dy, th = Math.atan2(dy, dx);
+      let ux = b / TAU * (th + Math.sin(2 * th) / (4 * (1 - nu))), uy = -b / TAU * ((1 - 2 * nu) / (4 * (1 - nu)) * Math.log(r2 + 0.3) + Math.cos(2 * th) / (4 * (1 - nu)));
+      if (y0 < 0) ux -= b / 2; else ux -= b / 2;
+      const p = S(x0 + ux, y0 + uy); if (Math.abs(p[0] - cx) < W / 2 - 4) dot(g, p[0], p[1], sc * 0.22, y0 > 0 ? alpha(C.c2, 0.85) : alpha(C.accent, 0.8)); }
+    ln(g, 0, cy, W, cy, C.gap, 1.2, [6, 4]);
+    const q = S(xc, 0); txt(g, '⊥', q[0], q[1] - 2, C.ink, 22, 'center', 'middle', 700);
+    arrow(g, 30, cy - 4.6 * sc, 110, cy - 4.6 * sc, C.c2, 2); arrow(g, W - 30, cy + 4.6 * sc, W - 110, cy + 4.6 * sc, C.accent, 2); txt(g, 'τ', 120, cy - 4.6 * sc, C.c2, 14, 'left', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, H0 = P.mt ? 1.0 : 0.15, s = clamp(P.tau, 0, 1), f = s * PI * H0, hh = H * 0.55;
+    let ax = axes(g, W, hh, { x0: 0, x1: 3, y0: -2.2 * H0, y1: 3.4 * H0, B: 22, xl: '', yl: '势能 / eV' });
+    curve(g, x => 1.5 * H0 * (1 - Math.cos(TAU * x)), 0, 3, ax.X, ax.Y, C.muted, 1.4, [5, 4]); curve(g, x => H0 / 2 * (1 - Math.cos(TAU * x)), 0, 3, ax.X, ax.Y, C.c2, 2);
+    curve(g, x => H0 / 2 * (1 - Math.cos(TAU * x)) - f * x / TAU * TAU / 1, 0, 3, ax.X, ax.Y, C.accent, 2.4);
+    txt(g, 'H(完整晶体,示意)', ax.X(1.5), ax.Y(3 * H0) - 8, C.muted, 11); txt(g, `H′ = ${H0} eV`, ax.X(0.5), ax.Y(H0) - 10, C.c2, 11, 'center', 'middle', 700); txt(g, `H(τ) = ${f3(Htau())} eV`, ax.X(2.2), ax.Y(-1.6 * H0), C.accent, 12, 'center', 'middle', 700);
+    g.save(); g.translate(0, hh); ax = axes(g, W, H - hh, { x0: 300, x1: 2000, y0: -40, y1: 0, T: 8, xl: 'T / K', yl: 'lg(v/v₀)' });
+    [[0.15, C.c3, '金属'], [1.0, C.accent, '无机材料']].forEach(([h0, col, n]) => { const Hh = h0 * (Math.sqrt(1 - s * s) - s * Math.acos(s)); curve(g, T => Math.max(-40, -Hh / (KB * T) / Math.LN10), 300, 2000, ax.X, ax.Y, col, 2); txt(g, n, ax.X(1950), ax.Y(Math.max(-40, -Hh / (KB * 1950) / Math.LN10)) - 9, col, 11, 'right', 'middle', 700); });
+    const Hh = Htau(), lg = Math.max(-40, -Hh / (KB * P.TK) / Math.LN10); dot(g, ax.X(P.TK), ax.Y(lg), 5, C.gap); g.restore(); }
+});
+
+/* ===================== ⑬ 形变速率 · 位错能 · 屈服强度 ===================== */
+const MM = [['LiF', '岩盐型', 13.5, 21], ['NaCl', '岩盐型', 7.8, 29.5], ['MgO', '岩盐型', 2.5, 6], ['CaF₂', '萤石型', 7, 7], ['Si', '金刚石型', 1.4, 1.5]];
+STEPS.push({ tab: ['⑬ 形变速率', 'ε̇ = vDbc · E = αGb²'], aT: '塑性形变的简化模型(图 1.13):位错扫出试样,每个造成一个 b 的台阶', aS: '⊥ 沿滑移面向右运动;每到边界,上半块就多滑一个 b', bT: '位错形成能 ∝ b² 与应变速率对屈服强度的影响', bS: '左:E = αGb²(相对值);右:按 σys ∝ ε̇^(1/m) 的趋势(表 1.3 的 m)',
+  ctl: [['rho', '位错密度 lg D / m⁻²', 4, 14, 0.5, v => '10^' + v], ['vv', '位错速度 lg v / (m/s)', -9, 1, 0.5, v => '10^' + v], ['bv', '柏氏矢量 b / Å', 2, 9, 0.1, f1], ['cc', '增殖系数 c', 1, 5, 0.1, f1], ['mm', '表 1.3 材料', 0, 4, 1, v => MM[v][0]]],
+  lesson() { const rate = 10 ** P.rho * P.bv * 1e-10 * P.cc * 10 ** P.vv, m = MM[P.mm];
+    return `<h3>⑬ 宏观形变速率与位错运动(1.3.2 后半)</h3>
+<p>长 l 的试件在时间 t 内总伸长 Δl,平均应变 ε = Δl/l,应变速率 ε̇ = dε/dt。设 x–y 平面上有 n 个位错,时间 t 内它们通过试样边界并增殖为 nc 个(c 为${T('位错增殖系数')}),每个位错造成一个柏氏矢量 b 的滑移:</p>
+<div class="eq">时间 t 内总滑移 Δl = n b c  (1.24)
+ε̇ = (1/l)·dΔl/dt = n b c / (l t)  (1.25)
+${T('位错密度')} D = n / (l Δl′)(滑移平面上单位面积的位错数)  (1.26)
+位错平均速度 v = Δl′ / t  (1.27)
+⇒ ε̇ = v · D · b · c  (1.28)</div>
+<div class="eq">当前:ε̇ = 10^${P.vv} × 10^${P.rho} × ${f1(P.bv)}×10⁻¹⁰ × ${f1(P.cc)} = ${rate.toExponential(2)} s⁻¹</div>
+<p>所以发生显著宏观塑性形变的<b>三个基本前提</b>:结构中有足够的位错、位错能以足够高的速度运动、柏氏矢量较大。</p>
+<h3>但 b 大位错难形成(1.29)</h3>
+<div class="eq">位错形成能 E = αGb²  α 为几何因子 0.5–1.0</div>
+<p>金属是一元结构,点阵常数小(一般 3 Å 左右,1 Å = 10⁻¹⁰ m),位错形成能小,容易形成位错;无机材料是二元以上化合物,结构复杂(MgAl₂O₄ 点阵常数约 8 Å,Al₂O₃ 也在 5 Å 以上),b 大位错形成能大,不易形成位错,加上位错运动也很困难,难以产生塑性形变。更关键的是:大多数无机材料中分剪应力还没大到使位错足够快地运动,应力就已超过微裂纹扩展的临界应力而发生脆性断裂。</p>
+<h3>1.3.3 塑性形变速率对屈服强度的影响</h3>
+<p>τ 愈大,H(τ) 愈小,位错运动速率愈大,所以 ε̇ 与所受剪应力有关。900 ℃ 下 Al₂O₃ 单晶拉伸:形变速率增大,屈服强度也增大(图 1.12b)——相当于滑移系统的临界剪应力随宏观形变速率增大而增大。经验关系:</p>
+<div class="eq">σys = (ε̇)^m  (1.30)  m 为位错运动速率的${T('应力敏感性指数')}</div>
+<p>读法提示:若位错速度 v ∝ τᵐ,由 (1.28) 得 ε̇ ∝ σᵐ,即 σys ∝ ε̇^(1/m)——右图按这种比例关系画,m 大则屈服强度对速率不敏感。</p>
+<table class="ctab"><tr><th>材料(表 1.3)</th><th>结构</th><th>m</th></tr>${MM.map(r => `<tr${r === m ? ' style="font-weight:700"' : ''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2] === r[3] ? r[2] : r[2] + '~' + r[3]}</td></tr>`).join('')}</table>`; },
+  tick(dt) { const sp = clamp(0.6 + (P.vv + 4) * 0.25, 0.05, 3); this.xx = ((this.xx || 0) + sp * dt); },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, x0 = 60, x1 = W - 60, y0 = H * 0.18, y1 = H * 0.82, nP = 4, step = 6;
+    const per = 1.0, prog = this.xx || 0, nDone = Math.floor(prog / per), fr = prog / per - nDone, shift = Math.min(nDone % 8, 7) * step;
+    const L = x1 - x0;
+    for (let k = 0; k < nP; k++) { const y = y0 + (y1 - y0) * (k + 1) / (nP + 1), sh = shift * (k + 1) / nP; ln(g, x0, y, x1 + sh, y, C.line, 1, [5, 4]); const xd = x0 + fr * L + sh * 0; txt(g, '⊥', xd, y, C.accent, 20, 'center', 'middle', 700); }
+    const top = shift; poly(g, [[x0 + top, y0], [x1 + top, y0], [x1, y1], [x0, y1]], C.c2, 2, true, alpha(C.c2, 0.07));
+    arrow(g, x0 + top - 40, y0 - 14, x0 + top + 10, y0 - 14, C.c2, 2); arrow(g, x1 + 40, y1 + 14, x1 - 10, y1 + 14, C.c2, 2);
+    txt(g, `已有 ${nDone % 8} 个位错扫出 → 台阶 ${nDone % 8} b(放大画)`, W / 2, H - 8, C.ink, 12.5, 'center', 'bottom', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, hw = W * 0.45; g.save(); let ax = axes(g, hw, H, { x0: 0, x1: 10, y0: 0, y1: 100, xl: 'b / Å', yl: 'E ∝ Gb²(相对)' });
+    curve(g, b => b * b, 0, 10, ax.X, ax.Y, C.c2, 2.4);
+    [['金属 ~3 Å', 3, C.c3], ['Al₂O₃ >5 Å', 5.1, C.c2], ['MgAl₂O₄ ~8 Å', 8, C.accent]].forEach(([n, b, col]) => { dot(g, ax.X(b), ax.Y(b * b), 5, col); txt(g, n, ax.X(b) - 6, ax.Y(b * b) - 10, col, 11, 'right', 'middle', 700); });
+    dot(g, ax.X(P.bv), ax.Y(P.bv * P.bv), 5, C.gap); g.restore();
+    g.save(); g.translate(hw, 0); ax = axes(g, W - hw, H, { x0: -6, x1: 0, y0: 0, y1: 1.1, xl: 'lg ε̇(相对)', yl: 'σys(相对)' });
+    MM.forEach((r, i) => { const m = (r[2] + r[3]) / 2, col = i === P.mm ? C.accent : alpha(C.muted, 0.7); curve(g, x => 10 ** (x / m), -6, 0, ax.X, ax.Y, col, i === P.mm ? 2.6 : 1.2); if (i === P.mm || i === 4 || i === 0) txt(g, `${r[0]} m≈${f1(m)}`, ax.X(-5.9), ax.Y(10 ** (-5.9 / m)) - 8, col, 11, 'left', 'middle', 700); });
+    g.restore(); }
+});
+
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { $('lesson').innerHTML = STEPS[cur].lesson(); };
+$('ctl').addEventListener('input', e => { if (e.target.dataset.k) refreshLesson(); });
+window.sim = { P, STEPS, setStep, EG, ECACHE, schmid, Htau };
+})();
+</script>
+
+</body>
+</html>
